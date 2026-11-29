@@ -227,7 +227,7 @@ function DemoTableDetailScreen() {
               title={
                 session.payment === 'pending_settlement'
                   ? 'Xem bàn giao tiền'
-                  : 'Thu hộ tiền mặt'
+                  : 'Thu tiền'
               }
               icon="wallet-outline"
               disabled={!table.active || sessionTotal(state, session.id) <= 0}

@@ -194,24 +194,29 @@ export default function LiveOrderScreen() {
                     className="w-[100%] h-[160px] rounded-[14px]"
                   />
                 )}
-                <Text className="text-[#12664C] text-[18px] font-[700]">
-                  {money(unitPrice(dish))}
-                </Text>
-                <Stepper value={quantity} onChange={setQuantity} />
+                <View className="flex-row flex-wrap items-center justify-between gap-2 rounded-xl bg-[#F0F5EF] px-3 py-2">
+                  <Text className="text-lg font-bold text-[#12664C]">
+                    {money(unitPrice(dish))} / phần
+                  </Text>
+                  <Stepper value={quantity} onChange={setQuantity} />
+                </View>
                 {dish.optionGroups.map((group) => (
                   <Card key={group.optionGroupId}>
                     <Text className="text-[17px] font-[700] text-[#183B32]">
                       {group.optionGroupName}
                     </Text>
                     <Text className="text-[11px] leading-[16px] text-[#7C8983]">
-                      Chọn từ {group.minSelection} đến {group.maxSelection}
+                      {group.minSelection === 0
+                        ? `Tùy chọn · Tối đa ${group.maxSelection} món`
+                        : `Chọn ${group.minSelection === group.maxSelection ? group.minSelection : `${group.minSelection}–${group.maxSelection}`} món`}
                     </Text>
                     {group.options.map((option) => (
-                      <Button
+                      <Pressable
                         key={option.optionId}
-                        secondary
+                        accessibilityRole="checkbox"
+                        accessibilityState={{ checked: !!selected[option.optionId], disabled: !option.canSelect }}
                         disabled={!option.canSelect}
-                        title={`${selected[option.optionId] ? '✓ ' : ''}${option.optionName} · +${money(option.extraPrice)}`}
+                        className={`min-h-[44px] flex-row items-center gap-2 rounded-xl border px-3 py-2 ${selected[option.optionId] ? 'border-[#83B7A2] bg-[#EAF5EF]' : 'border-[#E5EBE7] bg-white'} ${option.canSelect ? '' : 'opacity-50'}`}
                         onPress={() =>
                           setSelected((current) => {
                             if (current[option.optionId])
@@ -224,7 +229,15 @@ export default function LiveOrderScreen() {
                             return { ...next, [option.optionId]: 1 };
                           })
                         }
-                      />
+                      >
+                        <Icon name={selected[option.optionId] ? 'checkbox-outline' : 'square-outline'} size={18} />
+                        <Text className="min-w-0 flex-1 text-sm text-[#183B32]">{option.optionName}</Text>
+                        {!!option.extraPrice && (
+                          <Text className="shrink-0 text-xs font-semibold text-[#12664C]">
+                            {option.extraPrice > 0 ? '+' : ''}{money(option.extraPrice)}
+                          </Text>
+                        )}
+                      </Pressable>
                     ))}
                   </Card>
                 ))}
@@ -233,6 +246,7 @@ export default function LiveOrderScreen() {
                   value={note}
                   onChangeText={setNote}
                   multiline
+                  style={{ minHeight: 48 }}
                   maxLength={300}
                 />
                 {!optionsValid && (

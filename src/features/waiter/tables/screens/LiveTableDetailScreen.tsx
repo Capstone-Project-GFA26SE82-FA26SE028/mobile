@@ -31,7 +31,7 @@ export default function LiveTableDetailScreen() {
   return (
     <Page>
       <Title
-        title={table?.tableCode || 'Chi tiết bàn'}
+        title={table?.tableCode ? `Bàn ${table.tableCode}` : 'Chi tiết bàn'}
         subtitle={table?.areaName}
         action={
           table ? (
@@ -71,52 +71,58 @@ export default function LiveTableDetailScreen() {
           )}
           {sessions.length > 0 && (
             <>
-              <TableTransferPanel table={table} tables={tables.data ?? []} />
-              <Button
-                title="Yêu cầu thanh toán / Thu hộ tiền mặt"
-                icon="wallet-outline"
-                onPress={() => router.push('/waiter/requests')}
-              />
               <Card>
                 <View className="flex-row items-center justify-between gap-[10px]">
-                  <Text className="text-[17px] font-[700] text-[#183B32]">
+                  <Text className="text-base font-bold text-[#183B32]">
                     Phiên phục vụ
                   </Text>
-                  <Badge text="Đang mở" />
+                  <Text className="text-xs text-[#60736A]">
+                    {sessions.length} phiên đang mở
+                  </Text>
                 </View>
-                <Text className="text-[12px] leading-[19px] text-[#7C8983]">
-                  {table.areaName} · {sessions.length} phiên đang mở
-                </Text>
-                <Button
-                  title="Gọi thêm món"
-                  icon="add"
-                  onPress={() =>
-                    router.push({
-                      pathname: '/waiter/order/[id]',
-                      params: { id: table.tableId },
-                    })
-                  }
-                />
+                <View className="flex-row flex-wrap gap-2">
+                  <View className="min-w-[140px] flex-1">
+                    <Button
+                      title="Gọi thêm món"
+                      icon="add"
+                      onPress={() =>
+                        router.push({
+                          pathname: '/waiter/order/[id]',
+                          params: { id: table.tableId },
+                        })
+                      }
+                    />
+                  </View>
+                  <View className="min-w-[110px] flex-1">
+                    <Button
+                      title="Thu tiền"
+                      icon="wallet-outline"
+                      secondary
+                      onPress={() => router.push('/waiter/requests')}
+                    />
+                  </View>
+                </View>
+                {sessions
+                  .filter(
+                    (sessionId) =>
+                      carts[cartId(table.tableId, sessionId)]?.lines.length,
+                  )
+                  .map((sessionId) => (
+                    <Button
+                      key={sessionId}
+                      secondary
+                      icon="cart-outline"
+                      title={`Giỏ đặt hộ · ${carts[cartId(table.tableId, sessionId)].lines.reduce((sum, line) => sum + line.quantity, 0)} phần`}
+                      onPress={() =>
+                        router.push({
+                          pathname: '/waiter/cart/[id]',
+                          params: { id: table.tableId, sessionId },
+                        })
+                      }
+                    />
+                  ))}
               </Card>
-              {sessions
-                .filter(
-                  (sessionId) =>
-                    carts[cartId(table.tableId, sessionId)]?.lines.length,
-                )
-                .map((sessionId) => (
-                  <Button
-                    key={sessionId}
-                    secondary
-                    icon="cart-outline"
-                    title={`Giỏ đặt hộ · ${carts[cartId(table.tableId, sessionId)].lines.reduce((sum, line) => sum + line.quantity, 0)} phần`}
-                    onPress={() =>
-                      router.push({
-                        pathname: '/waiter/cart/[id]',
-                        params: { id: table.tableId, sessionId },
-                      })
-                    }
-                  />
-                ))}
+              <TableTransferPanel table={table} tables={tables.data ?? []} />
               <QueryStatus query={orders} />
               <View className="flex-row items-center justify-between gap-[10px]">
                 <Text className="text-[17px] font-[700] text-[#183B32]">

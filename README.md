@@ -15,7 +15,7 @@ See [Waiter API integration](src/features/waiter/shared/api/README.md) for suppo
 
 UC_WAI_03 is available through **Đơn khách chờ xác nhận** on the table map.
 Review each QR order round and confirm it before it enters kitchen items and
-billable totals in local demo state. See [Order confirmation](src/features/waiter/ordering/README.md).
+billable totals in local demo state. See [Order confirmation](src/features/waiter/order-confirmation/README.md).
 
 ```sh
 npm install

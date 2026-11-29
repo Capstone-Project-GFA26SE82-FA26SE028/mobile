@@ -233,6 +233,7 @@ export default function ReceiptCreateScreen() {
                 key: randomUUID(),
                 ingredient,
                 quantity: '',
+                purchaseAmount: '',
                 expiry: '',
                 unitId: null,
                 unitLabel: ingredient.baseUnit,
