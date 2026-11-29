@@ -165,7 +165,6 @@ export function TableTransferPanel({
         <Text className="text-[17px] font-[700] text-[#183B32]">
           Gộp và tách bàn
         </Text>
-        <Notice text="Gộp chuyển toàn bộ món và bàn của phiên nguồn vào phiên đích. Tách chuyển các món được chọn sang bàn đích." />
         <View className="flex-row gap-[10px]">
           <View style={{ flex: 1 }}>
             <Button secondary title="Gộp bàn" onPress={() => start('merge')} />
@@ -192,6 +191,9 @@ export function TableTransferPanel({
             />
           ) : (
             <>
+              <Notice text={mode === 'merge'
+                ? 'Gộp toàn bộ món và bàn của phiên này sang phiên đích.'
+                : 'Chuyển các món bạn chọn sang bàn đích.'} />
               <Text className="text-[14px] font-[700] text-[#183B32]">
                 Phiên nguồn · {table.tableCode}
               </Text>

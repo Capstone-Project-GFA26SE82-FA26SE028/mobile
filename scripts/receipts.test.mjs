@@ -23,6 +23,7 @@ const line = (patch = {}) => ({
   key: 'row',
   ingredient: { ingredientId: 'ingredient', isActive: true, baseUnit: 'kg' },
   quantity: '1,25',
+  purchaseAmount: '100000',
   expiry: '29/02/2028',
   unitId: null,
   factor: 1,
@@ -86,10 +87,26 @@ test('payload keeps received input quantity and selected unit without client con
         ingredientId: 'ingredient',
         unitId: 'box',
         receivedQuantity: 1.25,
+        purchaseAmount: 100000,
         expiryDate: '2028-02-29',
       },
     ],
   });
+});
+
+test('purchase amount is required, independent of unit conversion, and permits zero', () => {
+  for (const [input, expected] of [['12500,50', 12500.5], ['0', 0]]) {
+    const [item] = form.buildReceipt(
+      'id',
+      [line({ unitId: 'box', factor: 10, purchaseAmount: input })],
+      '',
+    ).items;
+    assert.equal(item.purchaseAmount, expected);
+    assert.equal(item.receivedQuantity, 1.25);
+  }
+  for (const purchaseAmount of ['', '-1', '1.001']) {
+    assert.throws(() => form.buildReceipt('id', [line({ purchaseAmount })], ''), /Dòng 1:/);
+  }
 });
 
 test('duplicate ingredient/expiry is rejected even when units differ', () => {

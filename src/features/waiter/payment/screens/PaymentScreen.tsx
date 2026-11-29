@@ -59,7 +59,7 @@ function DemoPaymentScreen() {
   return (
     <Page>
       <Title
-        title="Thu hộ tiền mặt"
+        title="Thu tiền"
         subtitle={`${table.name} · Phiên ${session.id}`}
       />
       <View className="bg-[#093E30] rounded-[20px] p-[21px] gap-[12px]">

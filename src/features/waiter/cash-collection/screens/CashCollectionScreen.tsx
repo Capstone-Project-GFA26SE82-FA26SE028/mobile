@@ -204,7 +204,7 @@ export default function CashCollectionScreen() {
   if (!restored)
     return (
       <Page>
-        <Title title="Thu hộ tiền mặt" />
+        <Title title="Thu tiền" />
         <Notice
           error={!!storageError}
           text={storageError || 'Đang khôi phục giao dịch…'}
@@ -214,7 +214,7 @@ export default function CashCollectionScreen() {
   return (
     <Page>
       <Title
-        title="Thu hộ tiền mặt"
+        title="Thu tiền"
         subtitle={request.data?.tables.map((t) => t.tableCode).join(', ')}
       />
       <QueryStatus query={tables} />
@@ -274,7 +274,7 @@ export default function CashCollectionScreen() {
               <BillCard value={preparedBill} />
               {preparedBill.checkoutStatus !== 'Presented' ? (
                 <Button
-                  title="Xác nhận đã đưa bill cho khách"
+                  title="Đã giao hóa đơn cho khách"
                   disabled={action.isPending}
                   onPress={() =>
                     void run(() => collectionApi.present(sessionId, requestId))

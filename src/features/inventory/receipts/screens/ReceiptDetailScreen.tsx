@@ -17,6 +17,10 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useReceiptDetail } from '../hooks/useReceipts';
 import { receiptDate } from '../utils/receiptDate';
 
+const purchaseAmountFormat = new Intl.NumberFormat('vi-VN', {
+  maximumFractionDigits: 2,
+});
+
 export default function ReceiptDetailScreen() {
   const { id } = useLocalSearchParams<{ id?: string | string[] }>();
   return (
@@ -160,6 +164,14 @@ function ReceiptDetail({ id }: { id: string }) {
                           )?.name || '(chưa tải được đơn vị)'}
                           {' · '}Hệ số: {count(item.conversionFactorSnapshot)}
                         </Text>
+                      )}
+                      {item.purchaseAmount != null && (
+                        <View className="flex-row flex-wrap items-center justify-between gap-[10px]">
+                          <Text className="text-[13px] text-[#738078]">Thành tiền</Text>
+                          <Text className="text-[14px] font-semibold text-[#236347]">
+                            {purchaseAmountFormat.format(item.purchaseAmount)} đ
+                          </Text>
+                        </View>
                       )}
                       <View className="flex-row items-center justify-between gap-[10px] flex-wrap">
                         <View className="flex-row items-center gap-[6px]">

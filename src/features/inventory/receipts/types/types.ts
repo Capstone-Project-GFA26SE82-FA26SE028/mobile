@@ -20,6 +20,7 @@ export type ReceiptItem = {
   inputQuantity: number;
   conversionFactorSnapshot: number;
   receivedQuantity: number;
+  purchaseAmount?: number | null;
   expiryDate: string;
 };
 export type GoodsReceipt = {
@@ -39,6 +40,7 @@ export type ReceiptRequest = {
     ingredientId: string;
     unitId: string | null;
     receivedQuantity: number;
+    purchaseAmount: number;
     expiryDate: string;
   }[];
 };
@@ -52,6 +54,7 @@ export type ReceiptDraftLine = {
   key: string;
   ingredient: ReceiptIngredient;
   quantity: string;
+  purchaseAmount: string;
   expiry: string;
   unitId: string | null;
   unitLabel: string;

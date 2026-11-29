@@ -120,6 +120,21 @@ export function ReceiptLineEditor({
           </Pressable>
         </View>
       </View>
+      <View>
+        <Text className="mb-[8px] text-[12px] font-medium text-[#607468]">
+          Thành tiền (đ) *
+        </Text>
+        <TextInput
+          accessibilityLabel={`Thành tiền dòng ${index + 1}, bắt buộc`}
+          value={line.purchaseAmount}
+          editable={!disabled}
+          onChangeText={(purchaseAmount) => onChange({ purchaseAmount })}
+          keyboardType="decimal-pad"
+          placeholder="Nhập tổng tiền"
+          maxLength={19}
+          className="min-h-[50px] rounded-[14px] border-[1px] border-[#E4EBE6] bg-[#F6F9F6] p-[14px] text-[15px] text-[#23382D]"
+        />
+      </View>
       {expanded && !disabled && (
         <View className="gap-[6px]">
           <Pressable

@@ -64,6 +64,23 @@ export function receiptExpiryError(value: string) {
   return expiry < today ? 'Ngày bạn chọn đã qua. Vui lòng chọn lại.' : '';
 }
 
+function readPurchaseAmount(value: string, lineNumber: number): number {
+  const text = value.trim().replace(',', '.');
+  if (!text) throw new Error(`Dòng ${lineNumber}: Nhập thành tiền.`);
+  if (!/^\d{1,16}(\.\d{1,2})?$/.test(text))
+    throw new Error(`Dòng ${lineNumber}: Thành tiền phải không âm, có tối đa 2 chữ số thập phân và nằm trong giới hạn cho phép.`);
+
+  const [whole, fraction = ''] = text.split('.');
+  const cents = BigInt(whole) * 100n + BigInt(fraction.padEnd(2, '0'));
+  const amount = Number(text);
+  const [serializedWhole, serializedFraction = ''] = String(amount).split('.');
+  const serializedCents = BigInt(serializedWhole) * 100n + BigInt(serializedFraction.padEnd(2, '0'));
+  if (cents !== serializedCents)
+    throw new Error(`Dòng ${lineNumber}: Thành tiền quá lớn để lưu chính xác.`);
+
+  return amount;
+}
+
 export function buildReceipt(
   id: string,
   lines: ReceiptDraftLine[],
@@ -91,11 +108,13 @@ export function buildReceipt(
         `Dòng ${index + 1}: trùng nguyên liệu và hạn sử dụng. Hãy gộp số lượng.`,
       );
     seen.add(key);
+    const purchaseAmount = readPurchaseAmount(line.purchaseAmount, index + 1);
     return {
       ingredientId: line.ingredient.ingredientId,
       unitId: line.unitId,
       receivedQuantity: quantity,
       expiryDate: expiry,
+      purchaseAmount,
     };
   });
   return { goodsReceiptId: id, note: note.trim(), items };

@@ -1,8 +1,9 @@
 import { useRouter } from 'expo-router';
-import { Text } from 'react-native';
+import { Text, View } from 'react-native';
 import { useAppSelector } from '@/app/hooks';
 import {
   Page,
+  Badge,
   Title,
   Card,
   Button,
@@ -36,10 +37,7 @@ export default function CollectionRequestsScreen() {
   );
   return (
     <Page>
-      <Title
-        title="Thanh toán & tiền mặt"
-        subtitle="Chọn bàn để nhập tiền khách đưa và gửi báo cáo bàn giao cho thu ngân."
-      />
+      <Title title="Thu tiền" />
       <QueryStatus query={tables} />
       {restaurants.length > 0 && <QueryStatus query={query} />}
       {Object.entries(saved)
@@ -78,22 +76,30 @@ export default function CollectionRequestsScreen() {
         ))}
       {query.data?.map((request) => (
         <Card key={request.serviceRequestId}>
-          <Title
-            title={request.tables.map((t) => t.tableCode).join(', ')}
-            subtitle={new Date(request.requestedAt).toLocaleString('vi-VN')}
-          />
-          <Notice
-            text={
-              request.status === 'Requested'
-                ? 'Khách đang chờ thanh toán'
-                : 'Đã tiếp nhận yêu cầu'
-            }
-          />
+          <View className="flex-row flex-wrap items-start justify-between gap-2">
+            <View className="min-w-[100px] flex-1 gap-1">
+              <Text className="text-lg font-bold text-[#183B32]">
+                {request.tables.length
+                  ? `Bàn ${request.tables.map((table) => table.tableCode).join(', ')}`
+                  : 'Yêu cầu thanh toán'}
+              </Text>
+              <Text className="text-xs text-[#60736A]">
+                {new Date(request.requestedAt).toLocaleString('vi-VN', {
+                  dateStyle: 'short',
+                  timeStyle: 'short',
+                })}
+              </Text>
+            </View>
+            <Badge
+              text={request.status === 'Requested' ? 'Chờ tiếp nhận' : 'Đã tiếp nhận'}
+              tone={request.status === 'Requested' ? 'amber' : 'green'}
+            />
+          </View>
           <Button
             title={
               request.handledByRef && request.handledByRef !== user
                 ? 'Nhân viên khác đang xử lý'
-                : 'Nhập tiền mặt / xử lý thanh toán'
+                : 'Xem yêu cầu'
             }
             disabled={!!request.handledByRef && request.handledByRef !== user}
             onPress={() =>
