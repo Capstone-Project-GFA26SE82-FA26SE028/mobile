@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Text } from 'react-native';
 import {
   Button,
   Chips,
@@ -8,31 +7,24 @@ import {
   Page,
   Title,
 } from '../../shared/components/UI';
-import { OrderCard } from '../components/OrderCard';
+import { ConfirmationOrderCard } from '../components/ConfirmationOrderCard';
 import { QueryStatus } from '../../shared/components/QueryStatus';
 import { useServiceTables } from '../../tables/hooks/useTables';
-import {
-  useSessionOrders,
-  useOrderActions,
-  useOrderDetail,
-} from '../hooks/useOrders';
-import type { Order } from '../types/api';
+import type { Order } from '../types/types';
+import { useConfirmOrder, useCustomerOrders, useOrderDetail } from '../hooks/useOrderConfirmation';
 
-export default function LiveOrdersScreen() {
+export default function OrderConfirmationScreen() {
   const tables = useServiceTables();
   const sessionIds = (tables.data ?? []).flatMap((t) => t.openSessionIds);
-  const orders = useSessionOrders(sessionIds);
   const [tab, setTab] = useState('Chờ xác nhận');
+  const { query: orders, orders: rows } = useCustomerOrders(
+    sessionIds,
+    tab === 'Chờ xác nhận' ? 'PendingConfirmation' : 'Confirmed',
+  );
   const [review, setReview] = useState<Order | null>(null);
   const [checked, setChecked] = useState(false);
   const detail = useOrderDetail(review);
-  const { confirm } = useOrderActions();
-  const rows = (orders.data ?? []).filter(
-    (o) =>
-      o.source === 'Guest' &&
-      o.status ===
-        (tab === 'Chờ xác nhận' ? 'PendingConfirmation' : 'Confirmed'),
-  );
+  const confirm = useConfirmOrder();
   const changed =
     !!review &&
     (detail.data?.version !== review.version ||
@@ -58,13 +50,13 @@ export default function LiveOrdersScreen() {
         const expanded = review?.orderId === order.orderId;
         const reviewedOrder = expanded ? detail.data ?? order : order;
         return (
-          <OrderCard key={order.orderId} order={reviewedOrder} allowCancellation>
-            <Text className="text-[14px] leading-[21px] text-[#183B32]">
-              {tables.data
-                ?.filter((table) => table.openSessionIds.includes(order.tableSessionId))
-                .map((table) => table.tableCode)
-                .join(', ')}
-            </Text>
+          <ConfirmationOrderCard
+            key={order.orderId}
+            order={reviewedOrder}
+            tableCode={tables.data?.find((table) =>
+              table.openSessionIds.includes(order.tableSessionId),
+            )?.tableCode}
+          >
             <Button
               title={expanded ? 'Thu gọn' : 'Kiểm tra chi tiết'}
               secondary={expanded}
@@ -112,7 +104,7 @@ export default function LiveOrdersScreen() {
                 )}
               </>
             )}
-          </OrderCard>
+          </ConfirmationOrderCard>
         );
       })}
       {tables.isSuccess &&

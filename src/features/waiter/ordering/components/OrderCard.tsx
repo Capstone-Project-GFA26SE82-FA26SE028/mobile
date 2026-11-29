@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
-import { Badge, Card, Notice, Title } from '../../shared/components/UI';
+import { Badge, Card, Notice } from '../../shared/components/UI';
 import { money } from '../../shared/utils/rules';
-import type { Order } from '../types/api';
+import type { Order } from '../../shared/types/orderTypes';
 import { CancelItemButton } from './CancelItemButton';
 
 const statuses: Record<string, string> = {
@@ -16,21 +16,34 @@ const statuses: Record<string, string> = {
 };
 export function OrderCard({
   order,
+  tableCode,
   children,
   allowCancellation = false,
 }: {
   order: Order;
+  tableCode?: string;
   children?: ReactNode;
   allowCancellation?: boolean;
 }) {
   return (
     <Card>
-      <Title
-        title={order.orderNumber}
-        subtitle={`${statuses[order.status] || order.status} · ${new Date(order.createdAt).toLocaleString('vi-VN')}`}
-      />
+      <View className="gap-1">
+        <View className="flex-row items-center justify-between gap-3">
+          <Text
+            className="flex-1 text-base font-bold text-[#183B32]"
+            numberOfLines={1}
+            ellipsizeMode="middle"
+          >
+            {order.orderNumber}
+          </Text>
+          {!!tableCode && <Badge text={`Bàn ${tableCode}`} tone="green" />}
+        </View>
+        <Text className="text-xs text-[#667870]">
+          {statuses[order.status] || order.status} · {new Date(order.createdAt).toLocaleString('vi-VN')}
+        </Text>
+      </View>
       {order.items.map((line) => (
-        <View key={line.orderItemId} className="gap-[5px]">
+        <View key={line.orderItemId} className="gap-[5px] border-t border-[#E8EFEA] pt-3">
           <View className="flex-row items-center justify-between gap-[10px]">
             <Text
               className="text-[14px] leading-[21px] text-[#183B32] font-[700]"
@@ -54,22 +67,25 @@ export function OrderCard({
           {!!line.cancelledQuantity && (
             <Text className="text-[11px] leading-[16px] text-[#7C8983]">Đã hủy {line.cancelledQuantity}/{line.quantity} phần</Text>
           )}
-          <Badge
-            text={statuses[line.status] || line.status}
-            tone={
-              line.status === 'Ready'
-                ? 'amber'
-                : line.status === 'Cancelled'
-                  ? 'gray'
-                  : 'green'
-            }
-          />
-          {allowCancellation && <CancelItemButton order={order} line={line} />}
+          <View className="flex-row items-center justify-between gap-2">
+            <Badge
+              text={statuses[line.status] || line.status}
+              tone={
+                line.status === 'Ready'
+                  ? 'amber'
+                  : line.status === 'Cancelled'
+                    ? 'gray'
+                    : 'green'
+              }
+            />
+            {allowCancellation && <CancelItemButton order={order} line={line} />}
+          </View>
         </View>
       ))}
-      <Text className="text-[#12664C] text-[18px] font-[700]">
-        {money(order.totalAmount)}
-      </Text>
+      <View className="flex-row items-center justify-between gap-3 border-t border-[#E8EFEA] pt-3">
+        <Text className="text-sm font-semibold text-[#183B32]">Tổng tiền</Text>
+        <Text className="text-lg font-bold text-[#12664C]">{money(order.totalAmount)}</Text>
+      </View>
       {children}
     </Card>
   );

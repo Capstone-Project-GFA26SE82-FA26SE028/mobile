@@ -15,7 +15,7 @@ import {
 } from '../../shared/components/UI';
 import { QueryStatus } from '../../shared/components/QueryStatus';
 import { useRefreshWaiterData } from '../../shared/hooks/useWaiterScope';
-import { useSessionOrders } from '../../ordering/hooks/useOrders';
+import { useSessionOrders } from '../../shared/hooks/useSessionOrders';
 import { tablesApi } from '../api/tablesApi';
 import type {
   ServiceTable,
