@@ -24,9 +24,17 @@ const {
 const {
   createOrderingService,
 } = require('../src/features/waiter/ordering/api/orderingService.ts');
+const {
+  createOrderConfirmationApi,
+} = require('../src/features/waiter/order-confirmation/api/orderConfirmationApi.ts');
+const {
+  createSessionOrdersApi,
+} = require('../src/features/waiter/shared/api/sessionOrdersApi.ts');
 const createWaiterService = (client) => ({
   ...createTableService(client),
   ...createOrderingService(client),
+  ...createSessionOrdersApi(client),
+  confirmOrder: createOrderConfirmationApi(client).confirmOrder,
 });
 const {
   default: reducer,

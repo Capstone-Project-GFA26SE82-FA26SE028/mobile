@@ -1,1 +1,1 @@
-export { default } from '@/features/waiter/ordering/screens/ConfirmOrdersScreen';
+export { default } from '@/features/waiter/order-confirmation/screens/OrderConfirmationScreen';

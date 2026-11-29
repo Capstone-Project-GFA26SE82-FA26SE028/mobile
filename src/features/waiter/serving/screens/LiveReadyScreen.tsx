@@ -13,9 +13,10 @@ import {
 } from '../../shared/components/UI';
 import { QueryStatus } from '../../shared/components/QueryStatus';
 import { useServiceTables } from '../../tables/hooks/useTables';
-import { useSessionOrders, useServeItem } from '../../ordering/hooks/useOrders';
+import { useSessionOrders } from '../../shared/hooks/useSessionOrders';
+import { useServeItem } from '../../ordering/hooks/useOrders';
 import { useWaiterMenu } from '../../ordering/hooks/useMenu';
-import type { Order, OrderLine } from '../../ordering/types/api';
+import type { Order, OrderLine } from '../../shared/types/orderTypes';
 import { authError } from '@/features/auth/api/authApi';
 
 export default function LiveReadyScreen() {

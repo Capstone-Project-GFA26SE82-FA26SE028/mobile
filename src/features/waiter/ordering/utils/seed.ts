@@ -1,4 +1,4 @@
-import type { CustomerOrder } from '../types/types';
+import type { CustomerOrder } from '../../order-confirmation/types/types';
 
 export function createCustomerOrders(now: number): CustomerOrder[] {
   return [

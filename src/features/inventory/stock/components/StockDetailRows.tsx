@@ -46,6 +46,20 @@ export function StockLotCard({ lot, unit, onDispose }: {
         </View>
         <StatusBadge label={label} tone={tone} />
       </View>
+      {(lot.lotCode || lot.receiptCode) && (
+        <View className="mt-[10px] gap-[2px]">
+          {lot.lotCode && (
+            <Text selectable className="text-[#738078] text-[12px] leading-[19px]">
+              Mã lô: {lot.lotCode}
+            </Text>
+          )}
+          {lot.receiptCode && (
+            <Text selectable className="text-[#738078] text-[12px] leading-[19px]">
+              Mã phiếu nhập: {lot.receiptCode}
+            </Text>
+          )}
+        </View>
+      )}
       <View className="flex-row flex-wrap gap-[12px] justify-between items-end mt-[14px] pt-[14px] border-t-[1px] border-[#F0F3F0]">
         <View className="grow-[1] shrink-0 basis-[0px]">
           <Text className="text-[#738078] text-[10px] tracking-[0.2px] font-medium">
@@ -129,6 +143,11 @@ export function StockMovementCard({
           <Text className="text-[#738078] text-[11px] mt-[4px] leading-[17px]">
             {formatStockDate(movement.createdAt)}
           </Text>
+          {movement.performedByName && (
+            <Text className="text-[#738078] text-[12px] mt-[4px] leading-[19px]">
+              Người thực hiện: {movement.performedByName}
+            </Text>
+          )}
         </View>
       </View>
       <View className="mt-[14px] border-t-[1px] border-[#F0F3F0] pt-[12px] gap-[10px]">

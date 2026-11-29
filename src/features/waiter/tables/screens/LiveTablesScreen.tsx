@@ -14,7 +14,7 @@ import {
 } from '../../shared/components/UI';
 import { colors } from '../../shared/utils/theme';
 import { useServiceTables } from '../hooks/useTables';
-import { useSessionOrders } from '../../ordering/hooks/useOrders';
+import { useSessionOrders } from '../../shared/hooks/useSessionOrders';
 import { QueryStatus } from '../../shared/components/QueryStatus';
 import { matches } from '../../shared/utils/rules';
 export default function LiveTablesScreen() {

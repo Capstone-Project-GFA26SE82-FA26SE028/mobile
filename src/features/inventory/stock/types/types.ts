@@ -12,6 +12,8 @@ export type Ingredient = {
 
 export type StockLot = {
   goodsReceiptItemId: string;
+  receiptCode?: string | null;
+  lotCode?: string | null;
   ingredientId: string;
   receivedAt: string;
   expiryDate: string | null;
@@ -29,6 +31,7 @@ export type StockMovement = {
   movementType: string;
   quantityChange: number;
   performedByRef: string;
+  performedByName?: string | null;
   reason: string | null;
   createdAt: string;
 };

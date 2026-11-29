@@ -1,4 +1,4 @@
-import type { CustomerOrder } from '../../ordering/types/types';
+import type { CustomerOrder } from '../../order-confirmation/types/types';
 import type { WaiterProfile } from '../../auth/types/types';
 
 export type Dish = {

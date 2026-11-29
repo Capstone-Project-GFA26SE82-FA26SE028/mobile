@@ -11,7 +11,7 @@ import { NotificationListener } from '@/features/waiter/notifications/components
 import { NotificationBanner } from '@/features/waiter/notifications/components/NotificationBanner';
 import { useUnreadNotifications } from '@/features/waiter/notifications/hooks/useNotifications';
 import { useServiceTables } from '@/features/waiter/tables/hooks/useTables';
-import { useSessionOrders } from '@/features/waiter/ordering/hooks/useOrders';
+import { useSessionOrders } from '@/features/waiter/shared/hooks/useSessionOrders';
 import { usePaymentRequests } from '@/features/waiter/cash-collection/hooks/useCollection';
 import { useReservations } from '@/features/waiter/reservations/hooks/useReservations';
 const tabs: {

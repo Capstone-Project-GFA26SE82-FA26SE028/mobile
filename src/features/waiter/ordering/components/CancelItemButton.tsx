@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Text } from 'react-native';
+import { Pressable, Text } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { randomUUID } from 'expo-crypto';
 import { authError } from '@/features/auth/api/authApi';
 import { Button, Card, Field, Notice, Sheet, Stepper } from '../../shared/components/UI';
-import { useCancelItem } from '../hooks/useOrders';
-import type { Order, OrderLine } from '../types/api';
+import { useCancelItem } from '../../shared/hooks/useSessionOrders';
+import type { Order, OrderLine } from '../../shared/types/orderTypes';
 
 export function CancelItemButton({ order, line }: { order: Order; line: OrderLine }) {
   const [open, setOpen] = useState(false);
@@ -19,9 +20,22 @@ export function CancelItemButton({ order, line }: { order: Order; line: OrderLin
   if (!eligible && !open) return null;
   return (
     <>
-      <Button secondary icon="trash-outline" title={`Hủy món · ${line.nameSnapshot}`} onPress={() => {
-        cancel.reset(); setAttempt(null); setQuantity(1); setReason(''); setOpen(true);
-      }} />
+      {eligible && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Hủy món ${line.nameSnapshot}`}
+          className="h-[44px] w-[44px] items-center justify-center rounded-xl bg-[#FFF0ED] active:opacity-70"
+          onPress={() => {
+            cancel.reset();
+            setAttempt(null);
+            setQuantity(1);
+            setReason('');
+            setOpen(true);
+          }}
+        >
+          <Ionicons name="trash-outline" size={18} color="#A93532" />
+        </Pressable>
+      )}
       {open && (
         <Sheet title={cancel.isSuccess ? 'Đã hủy món' : 'Hủy món đã gọi'} onClose={() => { if (!cancel.isPending) setOpen(false); }}>
           <Card>

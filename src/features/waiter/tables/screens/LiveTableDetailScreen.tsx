@@ -12,7 +12,7 @@ import {
 } from '../../shared/components/UI';
 import { money } from '../../shared/utils/rules';
 import { useServiceTables, useOpenTable } from '../hooks/useTables';
-import { useSessionOrders } from '../../ordering/hooks/useOrders';
+import { useSessionOrders } from '../../shared/hooks/useSessionOrders';
 import { OrderCard } from '../../ordering/components/OrderCard';
 import { QueryStatus } from '../../shared/components/QueryStatus';
 import { cartId } from '../../ordering/store/cartSlice';
