@@ -2,16 +2,21 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAppSelector } from '../../../app/hooks';
 import { changePassword, getProfile, updateProfile, uploadProfileAvatar } from '../api/profileApi';
 
-export function useProfile() {
+export function useStaffProfile(enabled = true) {
   const user = useAppSelector((state) => state.auth.user);
-  const client = useQueryClient();
   const key = ['staff-profile', user?.id];
   const profile = useQuery({
     queryKey: key,
     queryFn: ({ signal }) => getProfile(signal),
-    enabled: !!user,
+    enabled: enabled && !!user,
     retry: false,
   });
+  return { user, profile, key };
+}
+
+export function useProfile() {
+  const { user, profile, key } = useStaffProfile();
+  const client = useQueryClient();
   const save = useMutation({
     mutationFn: updateProfile,
     retry: false,

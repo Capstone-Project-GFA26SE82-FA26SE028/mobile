@@ -1,7 +1,9 @@
 import { useInventoryUnread } from '../../features/inventory/notifications/hooks/useInventoryNotifications';
 import { useRouter } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Image, Pressable, Text, View } from 'react-native';
+import { useStaffProfile } from '../../features/profile/hooks/useProfile';
 
 export function InventoryHeader({
   title,
@@ -18,6 +20,10 @@ export function InventoryHeader({
 }) {
   const router = useRouter();
   const count = useInventoryUnread().data ?? 0;
+  const { profile } = useStaffProfile();
+  const [failedLogo, setFailedLogo] = useState<string>();
+  const restaurantName = profile.data?.restaurantName?.trim();
+  const logo = profile.data?.restaurantLogoUrl?.trim();
 
   return (
     <>
@@ -35,22 +41,23 @@ export function InventoryHeader({
             <Ionicons name="chevron-back" size={22} color="#23382D" />
           </Pressable>
         ) : (
-          <View className="w-[44px] h-[44px] rounded-[14px] bg-[#236347] items-center justify-center">
-            <Ionicons name="layers-outline" size={23} color="#fff" />
+          <View className="w-[44px] h-[44px] overflow-hidden rounded-[14px] bg-[#236347] items-center justify-center">
+            {logo && /^https?:\/\//i.test(logo) && logo !== failedLogo ? (
+              <Image source={{ uri: logo }} className="h-full w-full" onError={() => setFailedLogo(logo)} />
+            ) : (
+              <Ionicons name="layers-outline" size={23} color="#fff" />
+            )}
           </View>
         )}
         <View className="grow-[1] shrink-0 basis-[0px] min-w-[0px]">
           <Text
+            numberOfLines={2}
             className={`font-extrabold tracking-[-0.5px] text-[#153F30] ${title ? 'text-[20px]' : 'text-[23px]'}`}
           >
-            {title || (
-              <>
-                FoodHub<Text className="text-[#8DA76A]">.</Text>
-              </>
-            )}
+            {title || restaurantName || 'DineLink'}
           </Text>
           <Text className="text-[11px] leading-[16px] text-[#738078] mt-[3px]">
-            {subtitle || 'Không gian quản lý kho'}
+            {subtitle || (title && restaurantName ? restaurantName : 'Không gian quản lý kho')}
           </Text>
         </View>
         {showNotifications && (

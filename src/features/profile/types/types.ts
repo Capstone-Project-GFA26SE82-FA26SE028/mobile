@@ -5,6 +5,8 @@ export type Profile = {
   fullName: string | null;
   phoneNumber: string | null;
   avatarUrl: string | null;
+  restaurantName?: string | null;
+  restaurantLogoUrl?: string | null;
   roleId: string;
   isActive: boolean;
   createdAt: string | null;

@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Redirect, Slot, usePathname, useRouter } from 'expo-router';
-import { AppState, Pressable, Text, Vibration, View } from 'react-native';
+import { AppState, Image, Pressable, Text, Vibration, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import { clearFeedback } from '@/features/waiter/shared/store/waiterSlice';
@@ -14,6 +14,7 @@ import { useServiceTables } from '@/features/waiter/tables/hooks/useTables';
 import { useSessionOrders } from '@/features/waiter/shared/hooks/useSessionOrders';
 import { usePaymentRequests } from '@/features/waiter/cash-collection/hooks/useCollection';
 import { useReservations } from '@/features/waiter/reservations/hooks/useReservations';
+import { useStaffProfile } from '@/features/profile/hooks/useProfile';
 const tabs: {
   path:
     | '/waiter/tables'
@@ -37,6 +38,10 @@ export default function WaiterLayout() {
   const pathname = usePathname();
   const signedIn = hasWaiterSession(state);
   const apiMode = state.authMode === 'api';
+  const { profile } = useStaffProfile(signedIn && apiMode);
+  const [failedLogo, setFailedLogo] = useState<string>();
+  const logo = profile.data?.restaurantLogoUrl?.trim();
+  const restaurantName = profile.data?.restaurantName?.trim();
   const notificationCount = useUnreadNotifications();
   const liveTables = useServiceTables(signedIn && apiMode);
   const liveOrders = useSessionOrders(
@@ -119,7 +124,7 @@ export default function WaiterLayout() {
         style={{ flex: 1 }}
       >
         <View className="flex-row items-center justify-between gap-[10px] px-[20px] py-[14px] bg-[#fff] border-b-[1px] border-[#E5EBE7]">
-          <View className="flex-row items-center gap-[10px]">
+          <View className="min-w-0 flex-1 flex-row items-center gap-[10px]">
             {isDetail ? (
               <Pressable
                 accessibilityRole="button"
@@ -130,20 +135,20 @@ export default function WaiterLayout() {
                 <Icon name="arrow-back" />
               </Pressable>
             ) : (
-              <View className="bg-[#12664C] rounded-[13px] p-[9px]">
-                <Icon name="leaf" color="#DDF0B5" size={23} />
+              <View className="size-[41px] shrink-0 items-center justify-center overflow-hidden rounded-[13px] bg-[#12664C]">
+                {logo && /^https?:\/\//i.test(logo) && logo !== failedLogo ? (
+                  <Image source={{ uri: logo }} className="h-full w-full" onError={() => setFailedLogo(logo)} />
+                ) : (
+                  <Icon name="leaf" color="#DDF0B5" size={23} />
+                )}
               </View>
             )}
-            <View>
-              <Text className="text-[#093E30] text-[21px] font-[800] tracking-[-0.5px]">
-                Mộc
-                <Text className="text-[13px] font-[500] text-[#7C8983]">
-                  {' '}
-                  / phục vụ
-                </Text>
+            <View className="min-w-0 flex-1">
+              <Text numberOfLines={2} className="text-[#093E30] text-[21px] font-[800] tracking-[-0.5px]">
+                {restaurantName || 'DineLink'}
               </Text>
               <Text className="text-[10px] text-[#7C8983] mt-[2px]">
-                FOODHUB · KHÔNG GIAN NHÂN VIÊN
+                Không gian phục vụ
               </Text>
             </View>
           </View>
