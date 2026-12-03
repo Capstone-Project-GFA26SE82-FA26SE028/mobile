@@ -8,6 +8,12 @@ import { Icon, type IconName } from '@/features/waiter/shared/components/UI';
 import { colors } from '@/features/waiter/shared/utils/theme';
 import { hasWaiterSession } from '@/features/waiter/auth/utils/session';
 import { NotificationListener } from '@/features/waiter/notifications/components/NotificationListener';
+import { useWaiterRealtime } from '@/features/waiter/shared/hooks/useWaiterRealtime';
+
+function WaiterRealtimeBridge() {
+  useWaiterRealtime();
+  return null;
+}
 import { NotificationBanner } from '@/features/waiter/notifications/components/NotificationBanner';
 import { useUnreadNotifications } from '@/features/waiter/notifications/hooks/useNotifications';
 import { useServiceTables } from '@/features/waiter/tables/hooks/useTables';
@@ -169,6 +175,7 @@ export default function WaiterLayout() {
           </Pressable>
         </View>
         {apiMode && <NotificationListener />}
+        {apiMode && <WaiterRealtimeBridge />}
         {apiMode && pathname !== '/waiter/notifications' && (
           <NotificationBanner />
         )}

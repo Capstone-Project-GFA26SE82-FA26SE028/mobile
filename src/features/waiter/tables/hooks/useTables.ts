@@ -11,7 +11,7 @@ export function useServiceTables(enabled = true) {
     queryKey: [...scope, 'tables'],
     queryFn: ({ signal }) => tablesApi.tables(signal),
     enabled,
-    refetchInterval: 5000,
+    refetchInterval: 60000,
     retry: 1,
   });
 }

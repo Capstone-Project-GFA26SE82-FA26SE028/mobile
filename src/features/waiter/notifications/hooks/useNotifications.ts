@@ -25,7 +25,7 @@ export function useNotifications() {
     queryKey: [...scope, 'notifications', 'list'],
     queryFn: ({ signal }) => notificationApi.list({}, signal),
     enabled,
-    refetchInterval: 5000,
+    refetchInterval: 60000,
     retry: 1,
   });
 }
@@ -36,7 +36,7 @@ export function useUnreadNotifications() {
     queryKey: [...scope, 'notifications', 'unread'],
     queryFn: ({ signal }) => notificationApi.unreadCount(signal),
     enabled,
-    refetchInterval: 5000,
+    refetchInterval: 60000,
     retry: 1,
   });
 }
