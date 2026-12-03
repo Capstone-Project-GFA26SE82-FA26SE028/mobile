@@ -11,7 +11,7 @@ export function useIssueAvailability(ids: string[], enabled: boolean) {
         getStockAvailability(id, signal),
       enabled: enabled && !!userId,
       retry: false,
-      refetchInterval: 30_000,
+      refetchInterval: 60_000,
     })),
   });
 }

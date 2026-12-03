@@ -36,7 +36,7 @@ export function useStock() {
     enabled,
     retry: false,
     staleTime: 15000,
-    refetchInterval: 30000,
+    refetchInterval: 60000,
   });
   const counts = useQuery({
     queryKey: ['inventory-stock', user?.id, 'counts'],
@@ -44,7 +44,7 @@ export function useStock() {
     enabled,
     retry: false,
     staleTime: 15000,
-    refetchInterval: 30000,
+    refetchInterval: 60000,
   });
   const items = [
     ...new Map(
@@ -80,7 +80,7 @@ export function useStockDetail(id: string) {
     enabled,
     retry: false,
     staleTime: 15000,
-    refetchInterval: 30000,
+    refetchInterval: 60000,
   });
   const lots = useInfiniteQuery({
     queryKey: [...key, 'lots'],
@@ -90,14 +90,14 @@ export function useStockDetail(id: string) {
     enabled: enabled && !!ingredient.data && tab === 'lots',
     retry: false,
     staleTime: 15000,
-    refetchInterval: 30000,
+    refetchInterval: 60000,
   });
   const availability = useQuery({
     queryKey: ['inventory-stock', user?.id, 'issue-availability', id],
     queryFn: ({ signal }) => getStockAvailability(id, signal),
     enabled: enabled && !!ingredient.data,
     retry: false,
-    refetchInterval: 30000,
+    refetchInterval: 60000,
   });
   const history = useInfiniteQuery({
     queryKey: [...key, 'history'],
@@ -108,7 +108,7 @@ export function useStockDetail(id: string) {
     enabled: enabled && !!ingredient.data && tab === 'history',
     retry: false,
     staleTime: 15000,
-    refetchInterval: 30000,
+    refetchInterval: 60000,
   });
   const remainingLots = [
     ...new Map(
