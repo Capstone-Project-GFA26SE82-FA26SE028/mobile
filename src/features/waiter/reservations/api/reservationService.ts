@@ -53,17 +53,12 @@ export function createReservationService(
       if (request.action === 'update') {
         const { data } = await client.put<Envelope<Reservation>>(url, {
           startAt: request.startAt,
-          tableIds: request.tableIds,
         });
         return unwrap(data);
       }
-      const body =
-        request.action === 'confirm'
-          ? { tableIds: request.tableIds }
-          : undefined;
       const { data } = await client.post<Envelope<Reservation>>(
         `${url}/${request.action}`,
-        body,
+        undefined,
       );
       return unwrap(data);
     },
