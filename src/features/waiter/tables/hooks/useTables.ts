@@ -23,3 +23,11 @@ export function useOpenTable() {
     onSuccess: refresh,
   });
 }
+
+export function useCloseEmptySession() {
+  const refresh = useRefreshWaiterData();
+  return useMutation({
+    mutationFn: tablesApi.closeEmptySession,
+    onSuccess: refresh,
+  });
+}

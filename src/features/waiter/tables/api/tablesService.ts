@@ -16,6 +16,8 @@ export function createTableService(
       pages<ServiceTable>('/api/tables/service', signal),
     openTable: (id: string) =>
       post<TableSession>(`/api/table-sessions/tables/${id}/open`),
+    closeEmptySession: (sessionId: string) =>
+      post<{ success: boolean }>(`/api/table-sessions/${sessionId}/cancel`),
     transfer: ({
       sessionId,
       mode,
