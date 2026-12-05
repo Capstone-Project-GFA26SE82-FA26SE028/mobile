@@ -63,6 +63,6 @@ export type ReservationAvailability = {
 };
 
 export type ReservationAction =
-  | { action: 'confirm'; id: string; tableIds: string[] }
-  | { action: 'update'; id: string; tableIds: string[]; startAt: string }
+  | { action: 'confirm'; id: string }
+  | { action: 'update'; id: string; startAt: string }
   | { action: 'reject' | 'check-in' | 'cancel'; id: string };

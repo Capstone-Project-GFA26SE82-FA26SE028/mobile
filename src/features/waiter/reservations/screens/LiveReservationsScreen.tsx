@@ -50,7 +50,7 @@ export default function LiveReservationsScreen() {
     <Page>
       <Title
         title="Tiếp nhận đặt bàn"
-        subtitle="Xem yêu cầu của khách, chọn bàn và xác nhận lịch hẹn."
+        subtitle="Kiểm tra yêu cầu, liên hệ khách và xác nhận lịch hẹn."
       />
       <Chips
         options={Object.keys(reservationTabs)}
@@ -64,7 +64,7 @@ export default function LiveReservationsScreen() {
       />
       {!!message && <Notice text={message} />}
       {tab === 'Chờ duyệt' && reservations.isSuccess && !reservations.error && (
-        <Notice text={`Có ${reservations.data.length} yêu cầu chờ duyệt. Mở yêu cầu để kiểm tra thông tin khách và chọn bàn phù hợp.`} />
+        <Notice text={`Có ${reservations.data.length} yêu cầu chờ duyệt. Mở yêu cầu để kiểm tra thông tin và liên hệ khách trước khi duyệt.`} />
       )}
       <QueryStatus query={reservations} />
       <Button
@@ -157,7 +157,7 @@ export default function LiveReservationsScreen() {
                 onPress={() => open(r.reservationId, 'check-in')}
               />
               <Button
-                title="Đổi lịch / bàn"
+                title="Đổi giờ đến"
                 secondary
                 onPress={() => open(r.reservationId, 'update')}
               />
@@ -167,6 +167,9 @@ export default function LiveReservationsScreen() {
                 onPress={() => open(r.reservationId, 'cancel')}
               />
             </>
+          )}
+          {r.status === 'CheckedIn' && !r.assignedTableIds.length && (
+            <Notice text="Khách đã đến. Sắp xếp bàn riêng tại nhà hàng để bắt đầu phục vụ." />
           )}
           {r.status === 'CheckedIn' &&
             r.assignedTableIds.map((id) => (

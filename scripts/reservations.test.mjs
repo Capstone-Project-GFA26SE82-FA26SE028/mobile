@@ -87,7 +87,7 @@ test('detail and availability use the actual gateway contracts', async () => {
   ]);
 });
 
-test('confirmation preserves all selected tables; update sends PUT with time and table IDs only', async () => {
+test('confirmation sends no allocation; update sends only the new arrival time', async () => {
   const calls = [];
   const api = createReservationService({
     post: async (...args) => {
@@ -99,13 +99,12 @@ test('confirmation preserves all selected tables; update sends PUT with time and
       return reply({ status: 'Confirmed' });
     },
   });
-  const tableIds = ['t1', 't2'];
   const startAt = '2026-11-10T12:00:00.000Z';
-  await api.act({ action: 'confirm', id: 'r1', tableIds });
-  await api.act({ action: 'update', id: 'r1', tableIds, startAt });
+  await api.act({ action: 'confirm', id: 'r1' });
+  await api.act({ action: 'update', id: 'r1', startAt });
   assert.deepEqual(calls, [
-    ['post', '/api/reservations/r1/confirm', { tableIds }],
-    ['put', '/api/reservations/r1', { tableIds, startAt }],
+    ['post', '/api/reservations/r1/confirm', undefined],
+    ['put', '/api/reservations/r1', { startAt }],
   ]);
 });
 
@@ -137,12 +136,11 @@ test('failed responses and transport errors are not reported as successful reser
     () => api.list('Pending'),
     () => api.detail('r1'),
     () => api.availability({}),
-    () => api.act({ action: 'confirm', id: 'r1', tableIds: ['t1'] }),
+    () => api.act({ action: 'confirm', id: 'r1' }),
     () =>
       api.act({
         action: 'update',
         id: 'r1',
-        tableIds: ['t1'],
         startAt: '2026-11-10T12:00:00Z',
       }),
   ])
