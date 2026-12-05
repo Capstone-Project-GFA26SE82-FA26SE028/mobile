@@ -152,7 +152,7 @@ export default function LiveReadyScreen() {
             }
           />
         )}
-      <Notice text="Chỉ xác nhận sau khi đã mang đủ số phần của món đến đúng bàn. Trạng thái món cập nhật mỗi 5 giây." />
+      <Notice text="Chỉ xác nhận sau khi đã mang đủ số phần của món đến đúng bàn." />
     </Page>
   );
 }

@@ -1,9 +1,10 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Redirect } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
 import {
   ActivityIndicator,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -23,8 +24,19 @@ export default function LoginScreen() {
   const [password, setPassword] = useState('');
   const [visible, setVisible] = useState(false);
   const [validation, setValidation] = useState('');
+  const scrollView = useRef<ScrollView>(null);
   const passwordInput = useRef<TextInput>(null);
   const [focused, setFocused] = useState<'email' | 'password' | null>(null);
+  useEffect(() => {
+    if (Platform.OS !== 'android' || focused !== 'password') return;
+
+    const revealPassword = () => scrollView.current?.scrollToEnd({ animated: true });
+    const subscription = Keyboard.addListener('keyboardDidShow', revealPassword);
+    if (Keyboard.isVisible()) revealPassword();
+
+    return () => subscription.remove();
+  }, [focused]);
+
   if (auth.status === 'loading')
     return (
       <View className="grow-[1] shrink-0 basis-[0px] items-center justify-center bg-[#123D30]">
@@ -45,6 +57,7 @@ export default function LoginScreen() {
     void auth.login(email, password);
   }
   const error = validation || auth.error || auth.message;
+  const compactForm = Platform.OS === 'android' && focused !== null;
   return (
     <SafeAreaView className="flex-1 bg-[#123D30]">
       <Image
@@ -56,11 +69,22 @@ export default function LoginScreen() {
       />
       <KeyboardAvoidingView
         className="flex-1"
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.select({ ios: 'padding', android: 'height' })}
       >
         <ScrollView
+          ref={scrollView}
           keyboardShouldPersistTaps="handled"
-          contentContainerClassName="grow items-center justify-center px-[8px] pb-[32px] pt-[96px]"
+          className="flex-1"
+          onLayout={() => {
+            if (Platform.OS === 'android' && focused === 'password') {
+              scrollView.current?.scrollToEnd({ animated: false });
+            }
+          }}
+          contentContainerClassName={
+            compactForm
+              ? 'items-center px-[8px] py-[12px]'
+              : 'grow items-center justify-center px-[8px] pb-[32px] pt-[96px]'
+          }
         >
           <Image
             source={require('../../../assets/images/dinelink-logo.png')}

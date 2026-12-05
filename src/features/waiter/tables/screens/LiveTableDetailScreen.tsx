@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Text, View } from 'react-native';
+import { authError } from '@/features/auth/api/authApi';
 import { useAppSelector } from '@/app/hooks';
 import {
   Badge,
@@ -8,10 +10,11 @@ import {
   Empty,
   Notice,
   Page,
+  Sheet,
   Title,
 } from '../../shared/components/UI';
 import { money } from '../../shared/utils/rules';
-import { useServiceTables, useOpenTable } from '../hooks/useTables';
+import { useCloseEmptySession, useOpenTable, useServiceTables } from '../hooks/useTables';
 import { useSessionOrders } from '../../shared/hooks/useSessionOrders';
 import { OrderCard } from '../../ordering/components/OrderCard';
 import { QueryStatus } from '../../shared/components/QueryStatus';
@@ -26,6 +29,8 @@ export default function LiveTableDetailScreen() {
   const sessions = table?.openSessionIds ?? [];
   const orders = useSessionOrders(sessions);
   const open = useOpenTable();
+  const close = useCloseEmptySession();
+  const [closingSessionId, setClosingSessionId] = useState<string | null>(null);
   const rows = orders.data ?? [];
   const carts = useAppSelector((s) => s.waiterCart.carts);
   return (
@@ -122,6 +127,58 @@ export default function LiveTableDetailScreen() {
                     />
                   ))}
               </Card>
+              {sessions.length === 1 && (
+                <Button
+                  title={close.isPending ? 'Đang đóng phiên…' : 'Đóng phiên bàn'}
+                  icon="close-circle-outline"
+                  danger
+                  disabled={close.isPending}
+                  onPress={() => {
+                    close.reset();
+                    setClosingSessionId(sessions[0]);
+                  }}
+                />
+              )}
+              {closingSessionId && sessions.includes(closingSessionId) && (
+                <Sheet
+                  title={`Đóng phiên bàn ${table.tableCode}`}
+                  onClose={() => {
+                    if (!close.isPending) setClosingSessionId(null);
+                  }}
+                >
+                  <Text className="text-sm leading-5 text-[#60736A]">
+                    Khách sẽ rời phiên gọi món hiện tại. Chỉ đóng được phiên khi
+                    phiên không còn món hoặc đơn chờ xác nhận.
+                  </Text>
+                  {close.isError && (
+                    <Text accessibilityRole="alert" className="text-sm text-[#B33A3A]">
+                      {authError(close.error)}
+                    </Text>
+                  )}
+                  <View className="flex-row gap-2">
+                    <View className="flex-1">
+                      <Button
+                        title="Quay lại"
+                        secondary
+                        disabled={close.isPending}
+                        onPress={() => setClosingSessionId(null)}
+                      />
+                    </View>
+                    <View className="flex-1">
+                      <Button
+                        title={close.isPending ? 'Đang đóng…' : 'Đóng phiên'}
+                        danger
+                        disabled={close.isPending}
+                        onPress={() =>
+                          close.mutate(closingSessionId, {
+                            onSuccess: () => setClosingSessionId(null),
+                          })
+                        }
+                      />
+                    </View>
+                  </View>
+                </Sheet>
+              )}
               <TableTransferPanel table={table} tables={tables.data ?? []} />
               <QueryStatus query={orders} />
               <View className="flex-row items-center justify-between gap-[10px]">

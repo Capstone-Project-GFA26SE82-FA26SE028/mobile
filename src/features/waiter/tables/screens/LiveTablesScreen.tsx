@@ -207,9 +207,6 @@ export default function LiveTablesScreen() {
       {tables.isSuccess && !rows.length && (
         <Empty text="Không tìm thấy bàn phù hợp với bộ lọc." />
       )}
-      <Text className="text-[11px] leading-[16px] text-[#7C8983] text-center">
-        Trạng thái cập nhật mỗi 5 giây · —: chưa có dữ liệu
-      </Text>
     </Page>
   );
 }
