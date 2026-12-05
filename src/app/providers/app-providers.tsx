@@ -8,6 +8,14 @@ import { Provider } from 'react-redux';
 import { createQueryClient } from '@/app/queryClient';
 import { store } from '@/app/store';
 import { authService } from '@/features/auth/api/authApi';
+import { useNotificationRealtime } from '@/features/notifications/hooks/useNotificationRealtime';
+import { useInventoryRealtime } from '@/features/inventory/shared/hooks/useInventoryRealtime';
+
+function NotificationRealtimeBridge() {
+  useNotificationRealtime();
+  useInventoryRealtime();
+  return null;
+}
 
 export function AppProviders({ children }: PropsWithChildren) {
   const colorScheme = useColorScheme();
@@ -46,6 +54,7 @@ export function AppProviders({ children }: PropsWithChildren) {
   return (
     <Provider store={store}>
       <QueryClientProvider client={queryClient}>
+        <NotificationRealtimeBridge />
         <ThemeProvider
           value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}
         >

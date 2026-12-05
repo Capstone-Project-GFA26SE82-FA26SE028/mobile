@@ -31,7 +31,7 @@ export function useCollectionQuery<T>(
     queryKey: [...scope, 'cash-collection', key],
     queryFn: ({ signal }) => fetch(signal),
     enabled,
-    refetchInterval: 5000,
+    refetchInterval: 60000,
     retry: false,
   });
 }

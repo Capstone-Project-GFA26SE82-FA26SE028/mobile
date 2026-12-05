@@ -15,7 +15,7 @@ export function useSessionOrders(sessionIds: string[]) {
         await Promise.all(ids.map((id) => sessionOrdersApi.orders(id, signal)))
       ).flat(),
     enabled: ids.length > 0,
-    refetchInterval: 5000,
+    refetchInterval: 60000,
     retry: 1,
   });
 }

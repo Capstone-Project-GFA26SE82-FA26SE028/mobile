@@ -11,7 +11,7 @@ export function useInventoryUnread(poll = false) {
     queryKey: ['inventory-notifications', user?.id, 'unread'],
     queryFn: ({ signal }) => notificationApi.unreadCount(signal),
     enabled: user?.role === 'inventory',
-    refetchInterval: poll ? 15_000 : false,
+    refetchInterval: poll ? 60_000 : false,
   });
 }
 
@@ -44,7 +44,7 @@ export function useInventoryNotifications() {
     queryKey: [...key, 'list'],
     queryFn: ({ signal }) => notificationApi.list({}, signal),
     enabled: user?.role === 'inventory',
-    refetchInterval: 15_000,
+    refetchInterval: 60_000,
   });
   const read = useMutation({
     mutationFn: (id: string | null) =>
