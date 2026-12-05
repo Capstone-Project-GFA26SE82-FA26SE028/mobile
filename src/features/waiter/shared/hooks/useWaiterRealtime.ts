@@ -93,6 +93,16 @@ export function useWaiterRealtime() {
       invalidateSubkeys([...MENU_SUBKEYS, 'orders', 'order']);
     });
 
+    // Stock changes are broadcast to all staff in the restaurant.
+    connection.on('InventoryUpdated', () => {
+      invalidateSubkeys([...MENU_SUBKEYS, 'orders', 'order']);
+    });
+
+    // Checkout and payment changes affect the waiter's table and collection views.
+    connection.on('CashierUpdated', () => {
+      invalidateSubkeys(['tables', 'orders', 'order', 'cash-collection']);
+    });
+
     connection.onreconnected(invalidateAll);
 
     void connection

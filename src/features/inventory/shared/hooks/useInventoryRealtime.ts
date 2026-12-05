@@ -51,6 +51,12 @@ export function useInventoryRealtime() {
       .build();
 
     connection.on('InventoryUpdated', invalidateAll);
+    connection.on('KitchenUpdated', invalidateAll);
+    connection.on('MenuUpdated', invalidateAll);
+    // These restaurant-wide events belong to waiter/cashier views. Inventory
+    // changes arrive separately through InventoryUpdated.
+    connection.on('WaiterUpdated', () => {});
+    connection.on('CashierUpdated', () => {});
     connection.onreconnected(invalidateAll);
 
     void connection
