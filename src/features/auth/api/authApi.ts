@@ -50,10 +50,10 @@ export function createAuthService(
   function validate(value: AuthCredentials): StaffProfile {
     if (
       !value?.user?.isActive ||
-      !['waiter', 'inventory'].includes(value.user.roleId)
+      !['waiter', 'inventory', 'kitchen'].includes(value.user.roleId)
     )
       throw new Error(
-        'Chỉ tài khoản phục vụ hoặc nhân viên kho đang hoạt động mới có thể sử dụng ứng dụng.',
+        'Chỉ tài khoản phục vụ, nhân viên kho hoặc nhân viên bếp đang hoạt động mới có thể sử dụng ứng dụng.',
       );
     if (
       !value.user.userId ||

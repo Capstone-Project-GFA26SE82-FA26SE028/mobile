@@ -35,6 +35,18 @@ function credentials(overrides = {}) {
 }
 const reply = result => ({ data: { isSuccess: true, result } });
 
+test('active kitchen accounts can sign in and restore the shared mobile session', async () => {
+  const value = credentials({ user: { ...credentials().user, roleId: 'kitchen' } });
+  const storage = memoryStorage();
+  const service = createAuthService({ post: async () => reply(value) }, storage);
+  assert.equal((await service.login('kitchen', 'password')).role, 'kitchen');
+  const restored = createAuthService({ post: async () => reply(value) }, storage);
+  let user;
+  restored.onChange(next => { user = next; });
+  await restored.restore();
+  assert.equal(user.role, 'kitchen');
+});
+
 test('profile name update keeps session tokens and rejects a stale session update', async () => {
   const auth = createAuthService({ post: async () => reply(credentials()) });
   let current;
@@ -82,7 +94,7 @@ test('unsupported roles and inactive accounts cannot enter and their sessions ar
       calls.push(args);
       return reply(credentials({ user }));
     } });
-    await assert.rejects(auth.login('x', '123'), /tài khoản phục vụ hoặc nhân viên kho/);
+    await assert.rejects(auth.login('x', '123'), /tài khoản phục vụ, nhân viên kho hoặc nhân viên bếp/);
     assert.equal(await auth.token(), null);
     assert.equal(calls[1][0], '/api/auth/logout');
     assert.equal(calls[1][2].headers.Authorization, 'Bearer access');

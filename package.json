@@ -55,6 +55,7 @@
     "typecheck": "tsc --noEmit",
     "test:realtime": "node --test scripts/realtime.test.mjs",
     "test:auth": "node --experimental-strip-types --test scripts/auth.test.mjs",
+    "test:kds": "node --test scripts/kds.test.mjs",
     "test:profile": "node --test scripts/profile.test.mjs",
     "test:inventory": "node --test scripts/inventory.test.mjs",
     "test:inventory-styles": "node --test scripts/inventory-nativewind.test.mjs",
