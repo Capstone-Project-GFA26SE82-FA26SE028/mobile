@@ -5,6 +5,7 @@ import { useAppSelector } from '../../../app/hooks';
 import type { StaffProfile, StaffRole } from '../types/types';
 
 export function getStaffHome(user: StaffProfile) {
+  if (user.role === 'kitchen') return '/kitchen';
   return user.role === 'waiter' ? '/waiter/tables' : '/inventory';
 }
 

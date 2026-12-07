@@ -1,4 +1,4 @@
-export type StaffRole = 'waiter' | 'inventory';
+export type StaffRole = 'waiter' | 'inventory' | 'kitchen';
 
 export type StaffProfile = {
   id: string;
