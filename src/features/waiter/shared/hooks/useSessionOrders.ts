@@ -1,0 +1,37 @@
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { axiosClient } from '@/api/axiosClient';
+import { createSessionOrdersApi } from '../api/sessionOrdersApi';
+import { useRefreshWaiterData, useWaiterScope } from './useWaiterScope';
+
+const sessionOrdersApi = createSessionOrdersApi(axiosClient);
+
+export function useSessionOrders(sessionIds: string[]) {
+  const scope = useWaiterScope();
+  const ids = [...new Set(sessionIds)].sort();
+  return useQuery({
+    queryKey: [...scope, 'orders', ids],
+    queryFn: async ({ signal }) =>
+      (
+        await Promise.all(ids.map((id) => sessionOrdersApi.orders(id, signal)))
+      ).flat(),
+    enabled: ids.length > 0,
+    refetchInterval: 60000,
+    retry: 1,
+  });
+}
+
+export function useCancelItem(sessionId: string, orderItemId: string) {
+  const refresh = useRefreshWaiterData();
+  return useMutation({
+    mutationFn: (request: { quantity: number; reason: string; key: string }) =>
+      sessionOrdersApi.cancelItem(
+        sessionId,
+        orderItemId,
+        request.quantity,
+        request.reason,
+        request.key,
+      ),
+    onSettled: refresh,
+    retry: false,
+  });
+}
