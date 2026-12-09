@@ -19,7 +19,14 @@ import { QueryStatus } from '../../shared/components/QueryStatus';
 import { money } from '../../shared/utils/rules';
 import { authError } from '@/features/auth/api/authApi';
 import { useServiceTables } from '../../tables/hooks/useTables';
+import { useMenuItem } from '../hooks/useMenu';
 import { useOrderActions } from '../hooks/useOrders';
+import {
+  OptionGroupsPicker,
+  areOptionSelectionsValid,
+  computeUnitPrice,
+  extractOptionSelection,
+} from '../components/OptionGroupsPicker';
 import {
   cartId,
   clearCart,
@@ -29,6 +36,16 @@ import {
   startCartSubmission,
   updateCartLine,
 } from '../store/cartSlice';
+
+type CartEditState = {
+  lineId: string;
+  itemId: string;
+  name: string;
+  price: number;
+  quantity: number;
+  note: string;
+  selected: Record<string, number>;
+};
 
 export default function WaiterCartScreen() {
   const { id, sessionId } = useLocalSearchParams<{
@@ -44,7 +61,16 @@ export default function WaiterCartScreen() {
   const apiMode = useAppSelector((s) => s.waiter.authMode === 'api');
   const { create } = useOrderActions();
   const lines = cart?.lines ?? [];
-  const [noteEdit, setNoteEdit] = useState<{ lineId: string; note: string } | null>(null);
+  const [editing, setEditing] = useState<CartEditState | null>(null);
+  const editDetail = useMenuItem(editing?.itemId ?? null);
+  const editDish = editDetail.data;
+  const editOptionsValid = editDish
+    ? areOptionSelectionsValid(editDish, editing?.selected ?? {})
+    : true;
+  const editUnitPrice =
+    editDish && editing
+      ? computeUnitPrice(editDish, editing.selected)
+      : (editing?.price ?? 0);
   const locked = !!cart?.requestKey;
   const sending = cart?.status === 'sending';
   const active = !!table?.openSessionIds.includes(sessionId);
@@ -129,10 +155,22 @@ export default function WaiterCartScreen() {
               </View>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={`Sửa ghi chú cho ${line.name}`}
+                accessibilityLabel={`Sửa ${line.name}`}
                 className="h-[44px] w-[44px] items-center justify-center rounded-xl bg-[#EAF5EF] disabled:opacity-50"
                 disabled={locked}
-                onPress={() => setNoteEdit({ lineId: line.id, note: line.note })}
+                onPress={() =>
+                  setEditing({
+                    lineId: line.id,
+                    itemId: line.itemId,
+                    name: line.name,
+                    price: line.price,
+                    quantity: line.quantity,
+                    note: line.note,
+                    selected: Object.fromEntries(
+                      line.options.map((o) => [o.optionId, o.quantity]),
+                    ),
+                  })
+                }
               >
                 <Icon name="pencil-outline" size={18} />
               </Pressable>
@@ -198,31 +236,90 @@ export default function WaiterCartScreen() {
             }
           />
         )}
-        {noteEdit && !locked && lines.some((line) => line.id === noteEdit.lineId) && (
-          <Sheet title="Ghi chú cho bếp" onClose={() => setNoteEdit(null)}>
-            <TextInput
-              accessibilityLabel="Ghi chú cho bếp"
-              placeholder="Ví dụ: Ít cay, không hành"
-              placeholderTextColor="#60736A"
-              className="min-h-[64px] rounded-xl border border-[#E5EBE7] bg-[#FAFCFA] px-3 py-2 text-sm text-[#183B32]"
-              value={noteEdit.note}
-              multiline
-              maxLength={300}
-              onChangeText={(note) => setNoteEdit({ ...noteEdit, note })}
-            />
-            <Button
-              title="Lưu ghi chú"
-              onPress={() => {
-                dispatch(updateCartLine({
-                  cartId: key,
-                  lineId: noteEdit.lineId,
-                  note: noteEdit.note.trim(),
-                }));
-                setNoteEdit(null);
-              }}
-            />
-          </Sheet>
-        )}
+        {editing &&
+          !locked &&
+          lines.some((line) => line.id === editing.lineId) && (
+            <Sheet
+              title={`Sửa · ${editing.name}`}
+              onClose={() => setEditing(null)}
+            >
+              <QueryStatus query={editDetail} />
+              <View className="flex-row flex-wrap items-center justify-between gap-2 rounded-xl bg-[#F0F5EF] px-3 py-2">
+                <Text className="text-lg font-bold text-[#12664C]">
+                  {money(editUnitPrice)} / phần
+                </Text>
+                <Stepper
+                  value={editing.quantity}
+                  onChange={(quantity) =>
+                    setEditing((prev) => (prev ? { ...prev, quantity } : null))
+                  }
+                />
+              </View>
+              {editDish && (
+                <OptionGroupsPicker
+                  groups={editDish.optionGroups}
+                  selected={editing.selected}
+                  onChange={(updater) =>
+                    setEditing((prev) =>
+                      prev
+                        ? { ...prev, selected: updater(prev.selected) }
+                        : null,
+                    )
+                  }
+                />
+              )}
+              <TextInput
+                accessibilityLabel="Ghi chú cho bếp"
+                placeholder="Ví dụ: Ít cay, không hành"
+                placeholderTextColor="#60736A"
+                className="min-h-[64px] rounded-xl border border-[#E5EBE7] bg-[#FAFCFA] px-3 py-2 text-sm text-[#183B32]"
+                value={editing.note}
+                multiline
+                maxLength={300}
+                onChangeText={(note) =>
+                  setEditing((prev) => (prev ? { ...prev, note } : null))
+                }
+              />
+              {!editOptionsValid && (
+                <Notice text="Vui lòng chọn tùy chọn đúng số lượng yêu cầu." />
+              )}
+              <Button
+                title={`Lưu thay đổi · ${money(editUnitPrice * editing.quantity)}`}
+                disabled={
+                  !editOptionsValid || (!!editing.itemId && editDetail.isFetching)
+                }
+                onPress={() => {
+                  if (editDish) {
+                    const { options, optionNames } = extractOptionSelection(
+                      editDish,
+                      editing.selected,
+                    );
+                    dispatch(
+                      updateCartLine({
+                        cartId: key,
+                        lineId: editing.lineId,
+                        quantity: editing.quantity,
+                        note: editing.note.trim(),
+                        options,
+                        optionNames,
+                        price: editUnitPrice,
+                      }),
+                    );
+                  } else {
+                    dispatch(
+                      updateCartLine({
+                        cartId: key,
+                        lineId: editing.lineId,
+                        quantity: editing.quantity,
+                        note: editing.note.trim(),
+                      }),
+                    );
+                  }
+                  setEditing(null);
+                }}
+              />
+            </Sheet>
+          )}
       </Page>
       <View className="gap-2 border-t border-[#E5EBE7] bg-white px-4 py-3">
         <View className="flex-row items-center justify-between gap-[10px]">
