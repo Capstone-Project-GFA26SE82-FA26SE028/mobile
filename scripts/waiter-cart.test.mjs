@@ -27,12 +27,25 @@ test('cart survives navigation independently of screens and isolates tables and 
   assert.equal(state.carts[key].sessionId, 'session');
 });
 
-test('quantities, notes, individual removal and clearing affect only the selected cart', () => {
+test('merges identical items, splits different notes/options, and isolates cart edits', () => {
   let state = reducer(undefined, add());
-  state = reducer(state, add('table', 'session', 'second'));
+  state = reducer(state, add('table', 'session', 'merged'));
+  assert.equal(state.carts[key].lines.length, 1);
+  assert.equal(state.carts[key].lines[0].quantity, 4);
+
+  state = reducer(
+    state,
+    addCartLine({
+      tableId: 'table',
+      sessionId: 'session',
+      line: { ...line('second'), note: 'Extra chili', quantity: 1 },
+    }),
+  );
+  assert.equal(state.carts[key].lines.length, 2);
+
   state = reducer(state, add('other-table'));
   state = reducer(state, updateCartLine({ cartId: key, lineId: 'line', quantity: 3, note: 'No onions' }));
-  assert.equal(state.carts[key].lines.reduce((sum, l) => sum + l.price * l.quantity, 0), 75000);
+  assert.equal(state.carts[key].lines.reduce((sum, l) => sum + l.price * l.quantity, 0), 60000);
   assert.equal(state.carts[key].lines[0].note, 'No onions');
   for (const quantity of [0, -1, 1.5, 100, NaN]) {
     state = reducer(state, updateCartLine({ cartId: key, lineId: 'line', quantity }));
