@@ -35,3 +35,62 @@ export function useCancelItem(sessionId: string, orderItemId: string) {
     retry: false,
   });
 }
+
+export function useReturnItem(sessionId: string, orderItemId: string) {
+  const refresh = useRefreshWaiterData();
+  return useMutation({
+    mutationFn: (request: { quantity: number; reason: string; key: string }) =>
+      sessionOrdersApi.returnItem(
+        sessionId,
+        orderItemId,
+        request.quantity,
+        request.reason,
+        request.key,
+      ),
+    onSettled: refresh,
+    retry: false,
+  });
+}
+
+export function usePendingCancellationRequests(sessionIds: string[]) {
+  const scope = useWaiterScope();
+  const ids = [...new Set(sessionIds)].sort();
+  return useQuery({
+    queryKey: [...scope, 'cancellation-requests', ids],
+    queryFn: async ({ signal }) =>
+      (
+        await Promise.all(
+          ids.map((id) =>
+            sessionOrdersApi.cancellationRequests(id, 'Pending', signal),
+          ),
+        )
+      )
+        .flat()
+        .sort(
+          (a, b) => Date.parse(b.requestedAt) - Date.parse(a.requestedAt),
+        ),
+    enabled: ids.length > 0,
+    refetchInterval: 30000,
+    retry: 1,
+  });
+}
+
+export function useDecideCancellationRequest() {
+  const refresh = useRefreshWaiterData();
+  return useMutation({
+    mutationFn: (
+      request:
+        | { action: 'approve'; sessionId: string; id: string }
+        | { action: 'reject'; sessionId: string; id: string; reason: string },
+    ) =>
+      request.action === 'approve'
+        ? sessionOrdersApi.approveCancellation(request.sessionId, request.id)
+        : sessionOrdersApi.rejectCancellation(
+            request.sessionId,
+            request.id,
+            request.reason,
+          ),
+    onSettled: refresh,
+    retry: false,
+  });
+}

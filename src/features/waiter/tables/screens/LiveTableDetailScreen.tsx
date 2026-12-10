@@ -15,8 +15,12 @@ import {
 } from '../../shared/components/UI';
 import { money } from '../../shared/utils/rules';
 import { useCloseEmptySession, useOpenTable, useServiceTables } from '../hooks/useTables';
-import { useSessionOrders } from '../../shared/hooks/useSessionOrders';
+import {
+  usePendingCancellationRequests,
+  useSessionOrders,
+} from '../../shared/hooks/useSessionOrders';
 import { OrderCard } from '../../ordering/components/OrderCard';
+import { PendingCancellationRequestsSection } from '../../ordering/components/PendingCancellationRequestsSection';
 import { QueryStatus } from '../../shared/components/QueryStatus';
 import { cartId } from '../../ordering/store/cartSlice';
 import { TableTransferPanel } from '../components/TableTransferPanel';
@@ -28,6 +32,8 @@ export default function LiveTableDetailScreen() {
   const table = tables.data?.find((t) => t.tableId === id);
   const sessions = table?.openSessionIds ?? [];
   const orders = useSessionOrders(sessions);
+  const cancellations = usePendingCancellationRequests(sessions);
+  const pendingCancellations = cancellations.data ?? [];
   const open = useOpenTable();
   const close = useCloseEmptySession();
   const [closingSessionId, setClosingSessionId] = useState<string | null>(null);
@@ -180,6 +186,16 @@ export default function LiveTableDetailScreen() {
                 </Sheet>
               )}
               <TableTransferPanel table={table} tables={tables.data ?? []} />
+              {pendingCancellations.length > 0 && (
+                <>
+                  <Text className="text-[17px] font-[700] text-[#183B32]">
+                    Yêu cầu hủy món từ khách ({pendingCancellations.length})
+                  </Text>
+                  <PendingCancellationRequestsSection
+                    requests={pendingCancellations}
+                  />
+                </>
+              )}
               <QueryStatus query={orders} />
               <View className="flex-row items-center justify-between gap-[10px]">
                 <Text className="text-[17px] font-[700] text-[#183B32]">
