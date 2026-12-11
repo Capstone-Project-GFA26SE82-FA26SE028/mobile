@@ -22,11 +22,15 @@ export type PreparedBill = {
     totalAmount: number;
     items: {
       billLineId: string;
+      comboGroupRef?: string | null;
+      unitPriceSnapshot?: number;
       quantity: number;
       lineTotal: number;
       item: {
+        itemId?: string;
         name?: string;
         itemName?: string;
+        options?: { optionId: string; name: string; quantity: number; extraPrice?: number }[];
       };
     }[];
   };

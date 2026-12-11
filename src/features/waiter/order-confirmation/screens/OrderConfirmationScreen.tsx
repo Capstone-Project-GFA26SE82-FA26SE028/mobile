@@ -8,7 +8,9 @@ import {
   Title,
 } from '../../shared/components/UI';
 import { ConfirmationOrderCard } from '../components/ConfirmationOrderCard';
+import { PendingCancellationRequestsSection } from '../../ordering/components/PendingCancellationRequestsSection';
 import { QueryStatus } from '../../shared/components/QueryStatus';
+import { usePendingCancellationRequests } from '../../shared/hooks/useSessionOrders';
 import { useServiceTables } from '../../tables/hooks/useTables';
 import type { Order } from '../types/types';
 import { useConfirmOrder, useCustomerOrders, useOrderDetail } from '../hooks/useOrderConfirmation';
@@ -21,6 +23,8 @@ export default function OrderConfirmationScreen() {
     sessionIds,
     tab === 'Chờ xác nhận' ? 'PendingConfirmation' : 'Confirmed',
   );
+  const cancellations = usePendingCancellationRequests(sessionIds);
+  const pendingCancellations = cancellations.data ?? [];
   const [review, setReview] = useState<Order | null>(null);
   const [checked, setChecked] = useState(false);
   const detail = useOrderDetail(review);
@@ -36,9 +40,12 @@ export default function OrderConfirmationScreen() {
         subtitle="Kiểm tra món, số lượng và ghi chú trước khi chuyển bếp."
       />
       <QueryStatus query={tables} />
-      {!!sessionIds.length && <QueryStatus query={orders} />}
+      {!!sessionIds.length && <QueryStatus query={tab === 'Yêu cầu hủy' ? cancellations : orders} />}
+      {pendingCancellations.length > 0 && tab !== 'Yêu cầu hủy' && (
+        <Notice text={`Đang có ${pendingCancellations.length} yêu cầu hủy món từ khách chờ duyệt ở tab Yêu cầu hủy.`} />
+      )}
       <Chips
-        options={['Chờ xác nhận', 'Đã xác nhận']}
+        options={['Chờ xác nhận', 'Đã xác nhận', 'Yêu cầu hủy']}
         value={tab}
         onChange={(value) => {
           if (confirm.isPending) return;
@@ -46,7 +53,24 @@ export default function OrderConfirmationScreen() {
           setReview(null);
         }}
       />
-      {rows.map((order) => {
+      {tab === 'Yêu cầu hủy' ? (
+        <>
+          <PendingCancellationRequestsSection
+            requests={pendingCancellations}
+            resolveTableCode={(sessionId) =>
+              tables.data?.find((table) => table.openSessionIds.includes(sessionId))
+                ?.tableCode
+            }
+          />
+          {tables.isSuccess &&
+            (!sessionIds.length || cancellations.isSuccess) &&
+            !pendingCancellations.length && (
+              <Empty text="Không có yêu cầu hủy món nào đang chờ duyệt." />
+            )}
+        </>
+      ) : (
+        <>
+          {rows.map((order) => {
         const expanded = review?.orderId === order.orderId;
         const reviewedOrder = expanded ? detail.data ?? order : order;
         return (
@@ -107,9 +131,11 @@ export default function OrderConfirmationScreen() {
           </ConfirmationOrderCard>
         );
       })}
-      {tables.isSuccess &&
-        (!sessionIds.length || orders.isSuccess) &&
-        !rows.length && <Empty text="Không có đơn khách trong mục này." />}
+          {tables.isSuccess &&
+            (!sessionIds.length || orders.isSuccess) &&
+            !rows.length && <Empty text="Không có đơn khách trong mục này." />}
+        </>
+      )}
     </Page>
   );
 }
