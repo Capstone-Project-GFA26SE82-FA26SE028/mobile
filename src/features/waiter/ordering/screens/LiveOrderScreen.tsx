@@ -5,7 +5,6 @@ import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import {
   Badge,
   Button,
-  Card,
   Chips,
   Empty,
   Field,
@@ -18,11 +17,15 @@ import {
   Title,
 } from '../../shared/components/UI';
 import { money } from '../../shared/utils/rules';
-import { colors } from '../../shared/utils/theme';
 import { QueryStatus } from '../../shared/components/QueryStatus';
 import { useServiceTables } from '../../tables/hooks/useTables';
 import { useWaiterMenu, useMenuItem } from '../hooks/useMenu';
-import type { MenuItem } from '../types/api';
+import {
+  OptionGroupsPicker,
+  areOptionSelectionsValid,
+  computeUnitPrice,
+  extractOptionSelection,
+} from '../components/OptionGroupsPicker';
 import { addCartLine, cartId } from '../store/cartSlice';
 
 export default function LiveOrderScreen() {
@@ -54,31 +57,8 @@ export default function LiveOrderScreen() {
   const [selected, setSelected] = useState<Record<string, number>>({});
   const detail = useMenuItem(itemId);
   const dish = detail.data;
-  const allOptions = dish?.optionGroups.flatMap((g) => g.options) ?? [];
-  const optionsValid =
-    !!dish &&
-    dish.optionGroups.every((group) => {
-      const count = group.options.reduce(
-        (sum, option) => sum + (selected[option.optionId] || 0),
-        0,
-      );
-      return (
-        count >= group.minSelection &&
-        count <= group.maxSelection &&
-        group.options.every(
-          (option) => !selected[option.optionId] || option.canSelect,
-        )
-      );
-    });
-  function unitPrice(item: MenuItem) {
-    return (
-      (item.price ?? 0) +
-      allOptions.reduce(
-        (sum, o) => sum + o.extraPrice * (selected[o.optionId] || 0),
-        0,
-      )
-    );
-  }
+  const optionsValid = areOptionSelectionsValid(dish, selected);
+  const currentUnitPrice = dish ? computeUnitPrice(dish, selected) : 0;
   const locked = !!draft?.requestKey;
   const count = cart.reduce((sum, line) => sum + line.quantity, 0);
   const total = cart.reduce((sum, line) => sum + line.price * line.quantity, 0);
@@ -196,51 +176,15 @@ export default function LiveOrderScreen() {
                 )}
                 <View className="flex-row flex-wrap items-center justify-between gap-2 rounded-xl bg-[#F0F5EF] px-3 py-2">
                   <Text className="text-lg font-bold text-[#12664C]">
-                    {money(unitPrice(dish))} / phần
+                    {money(currentUnitPrice)} / phần
                   </Text>
                   <Stepper value={quantity} onChange={setQuantity} />
                 </View>
-                {dish.optionGroups.map((group) => (
-                  <Card key={group.optionGroupId}>
-                    <Text className="text-[17px] font-[700] text-[#183B32]">
-                      {group.optionGroupName}
-                    </Text>
-                    <Text className="text-[11px] leading-[16px] text-[#7C8983]">
-                      {group.minSelection === 0
-                        ? `Tùy chọn · Tối đa ${group.maxSelection} món`
-                        : `Chọn ${group.minSelection === group.maxSelection ? group.minSelection : `${group.minSelection}–${group.maxSelection}`} món`}
-                    </Text>
-                    {group.options.map((option) => (
-                      <Pressable
-                        key={option.optionId}
-                        accessibilityRole="checkbox"
-                        accessibilityState={{ checked: !!selected[option.optionId], disabled: !option.canSelect }}
-                        disabled={!option.canSelect}
-                        className={`min-h-[44px] flex-row items-center gap-2 rounded-xl border px-3 py-2 ${selected[option.optionId] ? 'border-[#83B7A2] bg-[#EAF5EF]' : 'border-[#E5EBE7] bg-white'} ${option.canSelect ? '' : 'opacity-50'}`}
-                        onPress={() =>
-                          setSelected((current) => {
-                            if (current[option.optionId])
-                              return { ...current, [option.optionId]: 0 };
-                            const next = { ...current };
-                            if (group.maxSelection === 1)
-                              group.options.forEach((o) => {
-                                next[o.optionId] = 0;
-                              });
-                            return { ...next, [option.optionId]: 1 };
-                          })
-                        }
-                      >
-                        <Icon name={selected[option.optionId] ? 'checkbox-outline' : 'square-outline'} size={18} />
-                        <Text className="min-w-0 flex-1 text-sm text-[#183B32]">{option.optionName}</Text>
-                        {!!option.extraPrice && (
-                          <Text className="shrink-0 text-xs font-semibold text-[#12664C]">
-                            {option.extraPrice > 0 ? '+' : ''}{money(option.extraPrice)}
-                          </Text>
-                        )}
-                      </Pressable>
-                    ))}
-                  </Card>
-                ))}
+                <OptionGroupsPicker
+                  groups={dish.optionGroups}
+                  selected={selected}
+                  onChange={setSelected}
+                />
                 <Field
                   label="Ghi chú cho bếp"
                   value={note}
@@ -253,7 +197,7 @@ export default function LiveOrderScreen() {
                   <Notice text="Vui lòng chọn tùy chọn đúng số lượng yêu cầu." />
                 )}
                 <Button
-                  title={`Thêm vào giỏ · ${money(unitPrice(dish) * quantity)}`}
+                  title={`Thêm vào giỏ · ${money(currentUnitPrice * quantity)}`}
                   disabled={
                     locked ||
                     !dish.canOrder ||
@@ -262,6 +206,10 @@ export default function LiveOrderScreen() {
                   }
                   onPress={() => {
                     if (!sessionId) return;
+                    const { options, optionNames } = extractOptionSelection(
+                      dish,
+                      selected,
+                    );
                     dispatch(
                       addCartLine({
                         tableId: id,
@@ -272,16 +220,9 @@ export default function LiveOrderScreen() {
                           name: dish.itemName,
                           quantity,
                           note,
-                          price: unitPrice(dish),
-                          optionNames: allOptions
-                            .filter((o) => selected[o.optionId])
-                            .map((o) => o.optionName),
-                          options: Object.entries(selected)
-                            .filter(([, n]) => n > 0)
-                            .map(([optionId, quantity]) => ({
-                              optionId,
-                              quantity,
-                            })),
+                          price: currentUnitPrice,
+                          optionNames,
+                          options,
                         },
                       }),
                     );

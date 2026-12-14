@@ -150,7 +150,21 @@ function DemoOrderScreen() {
           <Button
             title={`Thêm vào lượt gọi · ${money(dish.price * quantity)}`}
             onPress={() => {
-              setCart([...cart, { dishId: dish.id, quantity, note }]);
+              const trimmed = note.trim();
+              setCart((current) => {
+                const index = current.findIndex(
+                  (line) =>
+                    line.dishId === dish.id && line.note.trim() === trimmed,
+                );
+                if (index < 0) {
+                  return [...current, { dishId: dish.id, quantity, note: trimmed }];
+                }
+                return current.map((line, i) =>
+                  i === index
+                    ? { ...line, quantity: line.quantity + quantity }
+                    : line,
+                );
+              });
               setDish(null);
             }}
           />

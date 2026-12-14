@@ -88,6 +88,16 @@ test('cashier broadcasts refresh waiter tables, orders and cash collection', asy
   assert.deepEqual(hook.invalidations.map((key) => key[2]).sort(), ['cash-collection', 'order', 'orders', 'tables']);
 });
 
+test('service request broadcasts refresh waiter staff calls and payment requests', async () => {
+  const hook = mountHook(waiter, 'waiter');
+  await Promise.resolve();
+  hook.invalidations.length = 0;
+  hook.handlers.get('waiterupdated')({ scope: 'service-requests' });
+  assert.deepEqual(hook.invalidations.map((key) => key[2]).sort(), [
+    'cash-collection', 'staff-calls', 'tables',
+  ]);
+});
+
 test('inventory broadcasts refresh waiter menu availability and orders', async () => {
   const hook = mountHook(waiter, 'waiter');
   await Promise.resolve();

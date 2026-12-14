@@ -5,6 +5,22 @@ const initialState: CartState = { carts: {} };
 export const cartId = (tableId: string, sessionId: string) =>
   `${tableId}:${sessionId}`;
 
+function optionKey(options: CartLine['options']) {
+  return JSON.stringify(
+    [...options]
+      .sort((a, b) => a.optionId.localeCompare(b.optionId))
+      .map((option) => [option.optionId, option.quantity]),
+  );
+}
+
+function sameCartLine(a: CartLine, b: CartLine) {
+  return (
+    a.itemId === b.itemId &&
+    a.note.trim() === b.note.trim() &&
+    optionKey(a.options) === optionKey(b.options)
+  );
+}
+
 const slice = createSlice({
   name: 'waiterCart',
   initialState,
@@ -30,7 +46,25 @@ const slice = createSlice({
         lines: [],
         status: 'draft',
       };
-      state.carts[id].lines.push(payload.line);
+      const nextLine: CartLine = {
+        ...payload.line,
+        note: payload.line.note.trim().slice(0, 300),
+      };
+      const existing = state.carts[id].lines.find(
+        (line) => sameCartLine(line, nextLine) && line.quantity < 99,
+      );
+      if (existing) {
+        const combined = existing.quantity + nextLine.quantity;
+        existing.quantity = Math.min(99, combined);
+        if (combined > 99) {
+          state.carts[id].lines.push({
+            ...nextLine,
+            quantity: combined - 99,
+          });
+        }
+        return;
+      }
+      state.carts[id].lines.push(nextLine);
     },
     updateCartLine(
       state,
@@ -41,6 +75,9 @@ const slice = createSlice({
         lineId: string;
         quantity?: number;
         note?: string;
+        options?: CartLine['options'];
+        optionNames?: string[];
+        price?: number;
       }>,
     ) {
       const cart = state.carts[payload.cartId];
@@ -55,7 +92,30 @@ const slice = createSlice({
       ) {
         line.quantity = payload.quantity;
       }
-      if (payload.note !== undefined) line.note = payload.note.slice(0, 300);
+      if (payload.note !== undefined) {
+        line.note = payload.note.trim().slice(0, 300);
+      }
+      if (payload.options !== undefined) {
+        line.options = payload.options;
+      }
+      if (payload.optionNames !== undefined) {
+        line.optionNames = payload.optionNames;
+      }
+      if (payload.price !== undefined) {
+        line.price = payload.price;
+      }
+      if (payload.note !== undefined || payload.options !== undefined) {
+        const duplicate = cart.lines.find(
+          (other) =>
+            other.id !== line.id &&
+            sameCartLine(other, line) &&
+            other.quantity + line.quantity <= 99,
+        );
+        if (duplicate) {
+          duplicate.quantity += line.quantity;
+          cart.lines = cart.lines.filter((item) => item.id !== line.id);
+        }
+      }
     },
     removeCartLine(
       state,
