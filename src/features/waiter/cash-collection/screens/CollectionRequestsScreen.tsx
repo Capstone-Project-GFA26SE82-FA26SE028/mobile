@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { useAppSelector } from '@/app/hooks';
 import {
@@ -15,7 +16,11 @@ import { useServiceTables } from '../../tables/hooks/useTables';
 import { useCollectionQuery } from '../hooks/useCollection';
 import { collectionApi } from '../api/collectionApi';
 import { money } from '../../shared/utils/rules';
-export default function CollectionRequestsScreen() {
+export default function CollectionRequestsScreen({
+  children,
+}: {
+  children?: ReactNode;
+}) {
   const router = useRouter();
   const user = useAppSelector((s) => s.waiter.waiter?.id);
   const saved = useAppSelector((s) => s.waiterCollection.drafts);
@@ -37,6 +42,7 @@ export default function CollectionRequestsScreen() {
   );
   return (
     <Page>
+      {children}
       <Title title="Thu tiền" />
       <QueryStatus query={tables} />
       {restaurants.length > 0 && <QueryStatus query={query} />}
