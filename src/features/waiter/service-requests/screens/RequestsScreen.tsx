@@ -1,4 +1,5 @@
 import CollectionRequestsScreen from '../../cash-collection/screens/CollectionRequestsScreen';
+import { StaffCallsSection } from './StaffCallsSection';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -146,5 +147,9 @@ function DemoRequestsScreen() {
 
 export default function RequestsScreen() {
   const apiMode = useAppSelector((s) => s.waiter.authMode === 'api');
-  return apiMode ? <CollectionRequestsScreen /> : <DemoRequestsScreen />;
+  return apiMode ? (
+    <CollectionRequestsScreen>
+      <StaffCallsSection />
+    </CollectionRequestsScreen>
+  ) : <DemoRequestsScreen />;
 }

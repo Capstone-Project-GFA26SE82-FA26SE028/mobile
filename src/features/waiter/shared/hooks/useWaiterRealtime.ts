@@ -19,7 +19,7 @@ const MENU_SUBKEYS = ['menu', 'menu-item'] as const;
 const SCOPE_SUBKEYS: Record<string, readonly string[]> = {
   tables: ['tables', 'orders', 'cancellation-requests'],
   orders: ['orders', 'order', 'tables', 'cancellation-requests'],
-  'service-requests': ['cash-collection', 'tables'],
+  'service-requests': ['staff-calls', 'cash-collection', 'tables'],
   'cash-collection': ['cash-collection', 'tables'],
   reservations: [
     'reservations',
