@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useAppSelector } from '@/app/hooks';
 import { reservationApi } from '../api/reservationApi';
+import { mobilePollInterval } from '@/api/realtimeStatus';
 import {
   useRefreshWaiterData,
   useWaiterScope,
@@ -20,7 +21,7 @@ export function useReservations(status: ReservationStatus) {
     queryKey: [...scope, 'reservations', status],
     queryFn: ({ signal }) => reservationApi.list(status, signal),
     enabled,
-    refetchInterval: 60000,
+    refetchInterval: () => mobilePollInterval('staff', 60000),
     retry: 1,
   });
 }
@@ -31,7 +32,7 @@ export function useReservation(id: string) {
     queryKey: [...scope, 'reservation', id],
     queryFn: ({ signal }) => reservationApi.detail(id, signal),
     enabled: !!id,
-    refetchInterval: 60000,
+    refetchInterval: () => mobilePollInterval('staff', 60000),
     retry: 1,
   });
 }
@@ -43,7 +44,7 @@ export function useReservationAvailability(params: AvailabilityQuery | null) {
     queryFn: ({ signal }) => reservationApi.availability(params!, signal),
     enabled: !!params,
     staleTime: 0,
-    refetchInterval: 60000,
+    refetchInterval: () => mobilePollInterval('staff', 60000),
     retry: 1,
   });
 }

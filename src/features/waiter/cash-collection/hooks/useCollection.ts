@@ -5,6 +5,7 @@ import {
 } from '../../shared/hooks/useWaiterScope';
 import { useServiceTables } from '../../tables/hooks/useTables';
 import { collectionApi } from '../api/collectionApi';
+import { mobilePollInterval } from '@/api/realtimeStatus';
 export function usePaymentRequests() {
   const tables = useServiceTables();
   const restaurants = [
@@ -31,7 +32,7 @@ export function useCollectionQuery<T>(
     queryKey: [...scope, 'cash-collection', key],
     queryFn: ({ signal }) => fetch(signal),
     enabled,
-    refetchInterval: 60000,
+    refetchInterval: () => mobilePollInterval('staff', 60000),
     retry: false,
   });
 }

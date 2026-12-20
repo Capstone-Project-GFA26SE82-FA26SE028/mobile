@@ -6,6 +6,7 @@ import { Badge, Button, Card, Empty, Notice, Title } from '../../shared/componen
 import { useWaiterScope } from '../../shared/hooks/useWaiterScope';
 import { useServiceTables } from '../../tables/hooks/useTables';
 import { staffCallsApi, type StaffCall } from '../api/staffCallsApi';
+import { mobilePollInterval } from '@/api/realtimeStatus';
 
 export function StaffCallsSection() {
   const tables = useServiceTables();
@@ -23,7 +24,7 @@ export function StaffCallsSection() {
       return results.flat().sort((a, b) => Date.parse(a.requestedAt) - Date.parse(b.requestedAt));
     },
     enabled: restaurants.length > 0,
-    refetchInterval: 60000,
+    refetchInterval: () => mobilePollInterval('staff', 60000),
     retry: false,
   });
   const update = useMutation({

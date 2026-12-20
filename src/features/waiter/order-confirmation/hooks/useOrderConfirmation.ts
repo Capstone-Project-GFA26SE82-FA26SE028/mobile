@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { axiosClient } from '@/api/axiosClient';
+import { mobilePollInterval } from '@/api/realtimeStatus';
 import { useAppSelector } from '@/app/hooks';
 import { createOrderConfirmationApi } from '../api/orderConfirmationApi';
 import type { Order, OrderToConfirm } from '../types/types';
@@ -30,7 +31,7 @@ function useSessionOrders(sessionIds: string[]) {
         await Promise.all(ids.map((id) => orderConfirmationApi.orders(id, signal)))
       ).flat(),
     enabled: ids.length > 0,
-    refetchInterval: 60000,
+    refetchInterval: () => mobilePollInterval('staff', 60000),
     retry: 1,
   });
 }

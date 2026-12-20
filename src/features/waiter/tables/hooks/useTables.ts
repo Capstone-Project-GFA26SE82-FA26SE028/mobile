@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { tablesApi } from '../api/tablesApi';
+import { mobilePollInterval } from '@/api/realtimeStatus';
 import {
   useRefreshWaiterData,
   useWaiterScope,
@@ -11,7 +12,7 @@ export function useServiceTables(enabled = true) {
     queryKey: [...scope, 'tables'],
     queryFn: ({ signal }) => tablesApi.tables(signal),
     enabled,
-    refetchInterval: 60000,
+    refetchInterval: () => mobilePollInterval('staff', 60000),
     retry: 1,
   });
 }
