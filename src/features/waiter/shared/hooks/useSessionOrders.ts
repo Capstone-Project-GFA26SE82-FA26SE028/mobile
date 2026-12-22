@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { axiosClient } from '@/api/axiosClient';
+import { mobilePollInterval } from '@/api/realtimeStatus';
 import { createSessionOrdersApi } from '../api/sessionOrdersApi';
 import { useRefreshWaiterData, useWaiterScope } from './useWaiterScope';
 
@@ -15,7 +16,7 @@ export function useSessionOrders(sessionIds: string[]) {
         await Promise.all(ids.map((id) => sessionOrdersApi.orders(id, signal)))
       ).flat(),
     enabled: ids.length > 0,
-    refetchInterval: 60000,
+    refetchInterval: () => mobilePollInterval('staff', 60000),
     retry: 1,
   });
 }
@@ -70,7 +71,7 @@ export function usePendingCancellationRequests(sessionIds: string[]) {
           (a, b) => Date.parse(b.requestedAt) - Date.parse(a.requestedAt),
         ),
     enabled: ids.length > 0,
-    refetchInterval: 30000,
+    refetchInterval: () => mobilePollInterval('staff', 30000),
     retry: 1,
   });
 }

@@ -3,6 +3,7 @@ import { AppState } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import { HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
 import { buildApiHubUrl } from '@/api/signalr';
+import { setMobileHubConnected } from '@/api/realtimeStatus';
 import { useAppSelector } from '@/app/hooks';
 import { authService } from '@/features/auth/api/authApi';
 
@@ -25,6 +26,7 @@ export function useInventoryRealtime() {
     if (role !== 'inventory' || !userId || !active || !hubUrl) return;
 
     let disposed = false;
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
 
     const invalidateAll = () => {
       if (disposed) return;
@@ -57,21 +59,50 @@ export function useInventoryRealtime() {
     // changes arrive separately through InventoryUpdated.
     connection.on('WaiterUpdated', () => {});
     connection.on('CashierUpdated', () => {});
-    connection.onreconnected(invalidateAll);
+    connection.onreconnected(() => {
+      if (!disposed) setMobileHubConnected('staff', true);
+      invalidateAll();
+    });
 
-    void connection
-      .start()
-      .then(() => {
+    const scheduleRetry = () => {
+      if (disposed || typeof setTimeout !== 'function') return;
+      if (typeof clearTimeout === 'function') clearTimeout(retryTimer);
+      retryTimer = setTimeout(() => void start(), 5000);
+    };
+
+    const start = async () => {
+      try {
+        await connection.start();
         if (disposed) {
           void connection.stop().catch(() => {});
           return;
         }
+        setMobileHubConnected('staff', true);
         invalidateAll();
-      })
-      .catch(() => {});
+      } catch {
+        setMobileHubConnected('staff', false);
+        scheduleRetry();
+      }
+    };
+
+    if (typeof (connection as { onreconnecting?: (cb: () => void) => void }).onreconnecting === 'function') {
+      connection.onreconnecting(() => {
+        if (!disposed) setMobileHubConnected('staff', false);
+      });
+    }
+
+    if (typeof (connection as { onclose?: (cb: () => void) => void }).onclose === 'function') {
+      connection.onclose(() => {
+        setMobileHubConnected('staff', false);
+        scheduleRetry();
+      });
+    }
+    void start();
 
     return () => {
       disposed = true;
+      setMobileHubConnected('staff', false);
+      if (typeof clearTimeout === 'function') clearTimeout(retryTimer);
       void connection.stop().catch(() => {});
     };
   }, [active, queryClient, user?.id, user?.role]);

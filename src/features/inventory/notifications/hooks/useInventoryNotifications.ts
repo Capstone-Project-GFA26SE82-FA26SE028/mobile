@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAppSelector } from '../../../../app/hooks';
 import { notificationApi } from '@/features/notifications/api/notificationApi';
+import { mobilePollInterval } from '@/api/realtimeStatus';
 
 import { useBell } from '@/features/waiter/notifications/hooks/useBell';
 
@@ -11,7 +12,7 @@ export function useInventoryUnread(poll = false) {
     queryKey: ['inventory-notifications', user?.id, 'unread'],
     queryFn: ({ signal }) => notificationApi.unreadCount(signal),
     enabled: user?.role === 'inventory',
-    refetchInterval: poll ? 60_000 : false,
+    refetchInterval: () => (poll ? mobilePollInterval('notifications', 60_000) : false),
   });
 }
 
@@ -44,7 +45,7 @@ export function useInventoryNotifications() {
     queryKey: [...key, 'list'],
     queryFn: ({ signal }) => notificationApi.list({}, signal),
     enabled: user?.role === 'inventory',
-    refetchInterval: 60_000,
+    refetchInterval: () => mobilePollInterval('notifications', 60_000),
   });
   const read = useMutation({
     mutationFn: (id: string | null) =>

@@ -31,6 +31,7 @@ function mountHook(path, role, active = true) {
     auth: { user: role ? { id: 'staff-1', role } : null },
     waiter: { authMode: 'api', signedIn: role === 'waiter', waiter: { id: 'staff-1' } },
   };
+  const statusEvents = [];
   const modules = {
     react: {
       useState: (value) => [value, () => {}],
@@ -40,6 +41,7 @@ function mountHook(path, role, active = true) {
     '@tanstack/react-query': { useQueryClient: () => ({ invalidateQueries: ({ queryKey }) => { invalidations.push(Array.from(queryKey)); return Promise.resolve(); } }) },
     '@microsoft/signalr': { HubConnectionBuilder: Builder, LogLevel: { Warning: 3 } },
     '@/api/signalr': { buildApiHubUrl: (hub) => `http://local${hub}` },
+    '@/api/realtimeStatus': { setMobileHubConnected: (hub, connected) => statusEvents.push({ hub, connected }) },
     '@/app/hooks': { useAppSelector: (selector) => selector(state) },
     '@/features/auth/api/authApi': { authService: { token: async () => 'token' } },
   };
@@ -52,7 +54,7 @@ function mountHook(path, role, active = true) {
     return modules[name];
   } });
   Object.values(exports)[0]();
-  return { handlers, invalidations, reconnected: () => reconnected?.(), cleanup: () => cleanups.forEach((fn) => fn()), started: () => started, stopped: () => stopped };
+  return { handlers, invalidations, statusEvents, reconnected: () => reconnected?.(), cleanup: () => cleanups.forEach((fn) => fn()), started: () => started, stopped: () => stopped };
 }
 
 const waiter = '../src/features/waiter/shared/hooks/useWaiterRealtime.ts';
@@ -122,4 +124,19 @@ test('background and signed-out hooks do not open connections', () => {
     assert.equal(mountHook(path, role, false).started(), 0);
     assert.equal(mountHook(path, null).started(), 0);
   }
+});
+
+test('notification sync and profile updates refresh caches and track connection status', async () => {
+  const hook = mountHook(notifications, 'waiter');
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(hook.statusEvents, [{ hub: 'notifications', connected: true }]);
+  hook.invalidations.length = 0;
+  hook.handlers.get('notificationsupdated')({ action: 'read_all' });
+  hook.handlers.get('userprofileupdated')({ action: 'profile_updated' });
+  assert.deepEqual(hook.invalidations, [
+    ['waiter-api', 'staff-1', 'notifications'],
+    ['staff-profile', 'staff-1'],
+  ]);
+  hook.cleanup();
+  assert.deepEqual(hook.statusEvents.at(-1), { hub: 'notifications', connected: false });
 });

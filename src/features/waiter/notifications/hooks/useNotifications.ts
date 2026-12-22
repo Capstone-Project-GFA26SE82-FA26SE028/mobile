@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAppSelector } from '@/app/hooks';
 import { useWaiterScope } from '../../shared/hooks/useWaiterScope';
 import { notificationApi } from '@/features/notifications/api/notificationApi';
+import { mobilePollInterval } from '@/api/realtimeStatus';
 
 export function useNotificationAccess() {
   const enabled = useAppSelector(
@@ -25,7 +26,7 @@ export function useNotifications() {
     queryKey: [...scope, 'notifications', 'list'],
     queryFn: ({ signal }) => notificationApi.list({}, signal),
     enabled,
-    refetchInterval: 60000,
+    refetchInterval: () => mobilePollInterval('notifications', 60000),
     retry: 1,
   });
 }
@@ -36,7 +37,7 @@ export function useUnreadNotifications() {
     queryKey: [...scope, 'notifications', 'unread'],
     queryFn: ({ signal }) => notificationApi.unreadCount(signal),
     enabled,
-    refetchInterval: 60000,
+    refetchInterval: () => mobilePollInterval('notifications', 60000),
     retry: 1,
   });
 }

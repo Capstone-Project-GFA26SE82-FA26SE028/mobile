@@ -20,7 +20,12 @@ const loaded = new Module(filename);
 loaded.filename = filename;
 loaded.paths = Module._nodeModulePaths(process.cwd());
 const originalRequire = loaded.require.bind(loaded);
-loaded.require = name => name === '@/api/axiosClient' ? { axiosClient: client } : originalRequire(name);
+loaded.require = name =>
+  name === '@/api/axiosClient'
+    ? { axiosClient: client }
+    : name === '@/api/realtimeStatus'
+      ? { mobilePollInterval: (_hub, ms) => ms }
+      : originalRequire(name);
 loaded._compile(compiled, filename);
 const { kdsApi, kdsList, kdsError, kdsPollInterval } = loaded.exports;
 const reply = result => ({ data: { isSuccess: true, result } });

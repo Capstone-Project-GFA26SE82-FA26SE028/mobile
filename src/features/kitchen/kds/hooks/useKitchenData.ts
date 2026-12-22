@@ -5,6 +5,7 @@ import { HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
 import { useAppSelector } from '@/app/hooks';
 import { authService } from '@/features/auth/api/authApi';
 import { buildApiHubUrl } from '@/api/signalr';
+import { setMobileHubConnected } from '@/api/realtimeStatus';
 import { kdsApi, kdsError, kdsReadPolicy, kdsPollInterval } from '../api/kdsApi';
 import type { KdsCommand } from '../types';
 export function useKitchenData() {
@@ -32,6 +33,7 @@ export function useKitchenData() {
     if (!active || !user || !url)
       return;
     let disposed = false;
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
     const refresh = () => {
       if (!disposed)
         void client.invalidateQueries({ queryKey: ['kitchen-mobile', user.id] });
@@ -44,34 +46,53 @@ export function useKitchenData() {
       if (!disposed && ['order_created', 'order_confirmed', 'item_cancelled'].includes(event?.action ?? ''))
         setNotice(event.action === 'item_cancelled' ? 'Có món vừa được hủy.' : 'Có món mới cần chế biến.');
     });
-    for (const name of ['MenuUpdated', 'InventoryUpdated', 'WaiterUpdated'])
+    for (const name of ['MenuUpdated', 'InventoryUpdated', 'WaiterUpdated', 'CashierUpdated'])
       connection.on(name, refresh);
+    const scheduleRetry = () => {
+      if (disposed) return;
+      clearTimeout(retryTimer);
+      retryTimer = setTimeout(() => void start(), 5000);
+    };
+    const start = async () => {
+      try {
+        await connection.start();
+        if (disposed) {
+          void connection.stop();
+          return;
+        }
+        setConnected(true);
+        setMobileHubConnected('kitchen', true);
+        refresh();
+      } catch {
+        if (!disposed) {
+          setConnected(false);
+          setMobileHubConnected('kitchen', false);
+          scheduleRetry();
+        }
+      }
+    };
     connection.onreconnecting(() => {
-      if (!disposed)
+      if (!disposed) {
         setConnected(false);
+        setMobileHubConnected('kitchen', false);
+      }
     });
     connection.onclose(() => {
-      if (!disposed)
+      if (!disposed) {
         setConnected(false);
+        setMobileHubConnected('kitchen', false);
+        scheduleRetry();
+      }
     });
     connection.onreconnected(() => {
       if (!disposed) {
         setConnected(true);
+        setMobileHubConnected('kitchen', true);
         refresh();
       }
     });
-    void connection.start().then(() => {
-      if (disposed)
-        void connection.stop();
-      else {
-        setConnected(true);
-        refresh();
-      }
-    }).catch (() => {
-      if (!disposed)
-        setConnected(false);
-    });
-    return () => { disposed = true; setConnected(false); void connection.stop().catch (() => { }); };
+    void start();
+    return () => { disposed = true; clearTimeout(retryTimer); setConnected(false); setMobileHubConnected('kitchen', false); void connection.stop().catch (() => { }); };
   }, [active, user?.id, client]);
   const stationTasks = (tasks.data ?? []).filter(t => !stationId || t.kitchenStationId === stationId);
   const stationItems = (items.data ?? []).filter(i => !stationId || i.kitchenStationId === stationId || stationTasks.some(t => t.itemId === i.itemId));

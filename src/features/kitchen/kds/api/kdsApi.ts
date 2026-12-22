@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { axiosClient } from '@/api/axiosClient'
+import { mobilePollInterval } from '@/api/realtimeStatus'
 import type {
   KitchenSummary,
   KitchenBatch,
@@ -35,7 +36,9 @@ export const kdsReadPolicy = {
 
 export function kdsPollInterval(milliseconds: number) {
   return (query: { state: { error: unknown } }) =>
-    kdsAccessDenied(query.state.error) ? false : milliseconds
+    kdsAccessDenied(query.state.error)
+      ? false
+      : mobilePollInterval('kitchen', milliseconds)
 }
 
 async function get<T>(path: string, params?: object, signal?: AbortSignal) {
